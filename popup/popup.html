@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LouxosCorporation Inspector</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <img src="../assets/icons/icon128.png" alt="Logo" class="logo" />
+      <div class="brand">
+        <div class="brand-name">LouxosCorporation Inspector</div>
+        <div class="brand-sub">Outil de diagnostic web &bull; Local-first</div>
+      </div>
+    </header>
+
+    <nav class="app-nav">
+      <button class="nav-btn" data-view="home" id="nav-home">Accueil</button>
+      <button class="nav-btn" data-view="history" id="nav-history">Historique</button>
+      <button class="nav-btn" data-view="settings" id="nav-settings">Paramètres</button>
+    </nav>
+
+    <main class="app-main">
+      <!-- ========== ACCUEIL ========== -->
+      <section class="view" id="view-home">
+        <div class="status-card">
+          <div class="status-row">
+            <span class="status-label">LouxosLab</span>
+            <span id="status-badge" class="badge badge-off">Non connecté</span>
+          </div>
+          <div id="me-info" class="me-info hidden"></div>
+        </div>
+
+        <div class="auth-box hidden" id="auth-box">
+          <h3>Connexion à LouxosLab</h3>
+          <p>Saisissez votre clé API LouxosLab (commence par <code>llx_</code>). Elle reste stockée localement sur votre poste.</p>
+          <input type="password" id="api-key" placeholder="llx_…" />
+          <div class="input-row">
+            <label style="font-size:11px;color:var(--muted);flex:1;">Jeton Firebase (X-Louxos-User-Token)</label>
+            <input type="password" id="firebase-token" placeholder="Firebase ID token…" />
+          </div>
+          <div class="hint">Le jeton Firebase s'obtient depuis l'application LouxosLab (votre session connectée). Il est requis pour démarrer/arrêter une vraie session LouxosLab. Aucun uid n'est accepté.</div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btn-connect">Connexion</button>
+            <button class="btn" id="btn-connect-cancel">Annuler</button>
+          </div>
+          <div id="auth-msg" class="msg error"></div>
+        </div>
+
+        <div class="session-box" id="session-box">
+          <h3>Session de diagnostic</h3>
+          <p id="session-project-info" class="sub">Sélectionnez un projet LouxosLab pour démarrer une vraie session.</p>
+          <select id="session-project" class="select"></select>
+          <div class="field-row">
+            <label>Type de session</label>
+            <select id="session-type" class="select">
+              <option value="dev">Développement</option>
+              <option value="qa">QA / Tests</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="fix">Correction</option>
+              <option value="test">Test</option>
+              <option value="other">Autre</option>
+            </select>
+            <input type="text" id="session-tested-version" placeholder="Version testée (ex. 1.2.3)" />
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="btn-start-session">Démarrer une session LouxosLab</button>
+            <button class="btn" id="btn-quick-capture">Capture rapide</button>
+          </div>
+          <div id="session-msg" class="msg"></div>
+          <p class="note">
+            La session est démarrée côté LouxosLab (confirmation faisant autorité). Elle est associée au projet choisi.
+            L'envoi du rapport se fait via un ticket LouxosLab (voir
+            <a href="#" id="link-integration">documentation d'intégration</a>).
+          </p>
+        </div>
+      </section>
+
+      <!-- ========== SESSION EN COURS ========== -->
+      <section class="view hidden" id="view-session">
+        <div class="session-banner">
+          <span class="dot live"></span>
+          <div>
+            <div class="session-title">Session active</div>
+            <div class="session-meta" id="session-meta"></div>
+          </div>
+          <div class="session-timer" id="session-timer">00:00:00</div>
+        </div>
+
+        <div class="quick-stats">
+          <div class="stat">
+            <span class="stat-value" id="stat-captures">0</span>
+            <span class="stat-label">Captures</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="stat-errors">0</span>
+            <span class="stat-label">Erreurs JS</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="stat-network">0</span>
+            <span class="stat-label">Ressources</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-capture">Capturer l'onglet</button>
+          <button class="btn" id="btn-pause-session">Pause</button>
+          <button class="btn" id="btn-resume-session" style="display:none;">Reprendre</button>
+          <button class="btn btn-danger" id="btn-stop-session">Arrêter la session</button>
+        </div>
+        <p class="hint">
+          L'enregistrement vidéo et l'inspecteur DOM sont préparés dans l'éditeur de rapports après la session.
+        </p>
+
+        <div id="session-end-msg" class="msg hidden"></div>
+      </section>
+
+      <!-- ========== RAPPORT ========== -->
+      <section class="view hidden" id="view-report">
+        <h3>Rapport de session</h3>
+        <div class="report-summary" id="report-summary"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Titre du rapport</label>
+            <input type="text" id="report-title" />
+          </div>
+          <div class="field">
+            <label>Sévérité estimée</label>
+            <select id="report-severity">
+              <option>low</option>
+              <option>normal</option>
+              <option>high</option>
+              <option>critical</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Description / commentaires</label>
+            <textarea id="report-description" rows="4"></textarea>
+          </div>
+          <div class="field full">
+            <label>Étapes de reproduction</label>
+            <textarea id="report-steps" rows="4" placeholder="Décrivez les étapes pour reproduire le problème…"></textarea>
+          </div>
+        </div>
+
+        <div class="captures-list" id="report-captures">
+          <div class="list-header">Captures de la session</div>
+          <!-- items injected by JS -->
+        </div>
+
+        <div class="privacy-box">
+          <strong>Confidentialité&nbsp;:</strong> vérifiez que les captures et le rapport ne contiennent pas de données
+          sensibles (mots de passe, clés, e-mails, téléphones). Les floutages appliqués dans l'éditeur sont définitifs
+          sur les fichiers exportés.
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="btn-export-html">Exporter HTML (autonome)</button>
+          <button class="btn" id="btn-export-json">Exporter JSON</button>
+          <button class="btn btn-primary" id="btn-send-ticket">Envoyer à LouxosLab (ticket)</button>
+          <button class="btn" id="btn-report-cancel">Annuler</button>
+        </div>
+        <div id="report-msg" class="msg"></div>
+      </section>
+
+      <!-- ========== HISTORIQUE ========== -->
+      <section class="view hidden" id="view-history">
+        <h3>Historique local des diagnostics</h3>
+        <div id="history-list" class="history-list">Chargement…</div>
+        <div class="actions">
+          <button class="btn" id="btn-history-refresh">Actualiser</button>
+          <button class="btn btn-danger" id="btn-history-clear">Tout supprimer (local)</button>
+        </div>
+        <div id="history-msg" class="msg"></div>
+      </section>
+
+      <!-- ========== PARAMÈTRES (rapides) ========== -->
+      <section class="view hidden" id="view-settings">
+        <h3>Paramètres</h3>
+        <p class="hint">La configuration complète est accessible depuis la page d'options de l'extension
+          (clic droit sur l'icône &rarr; Gérer l'extension &rarr; Options, ou via chrome://extensions).</p>
+        <div class="settings-list">
+          <div class="setting-item">
+            <label><input type="checkbox" id="set-console" checked /> Collecte Console (erreurs JS)</label>
+          </div>
+          <div class="setting-item">
+            <label><input type="checkbox" id="set-network" checked /> Collecte réseau (ressources)</label>
+          </div>
+          <div class="setting-item">
+            <label><input type="checkbox" id="set-interactions" checked /> Historique des interactions</label>
+          </div>
+          <div class="setting-item">
+            <label><input type="checkbox" id="set-pii" checked /> Détection des données sensibles</label>
+          </div>
+          <div class="setting-item">
+            <label><input type="checkbox" id="set-pii-blur" /> Floutage automatique des captures (expérimental)</label>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-settings-save">Enregistrer</button>
+        </div>
+        <div id="settings-msg" class="msg"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span class="footer-text">LouxosCorporation Inspector &bull; v1.0.0 &bull; Gratuit &bull; Aucun abonnement</span>
+      <a href="#" id="footer-docs" class="footer-link">Documentation</a>
+    </footer>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

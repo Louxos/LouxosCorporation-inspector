@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "LouxosCorporation Inspector",
+  "version": "1.0.0",
+  "description": "Outil professionnel de diagnostic, d'inspection, d'enregistrement et d'analyse technique des applications web. Intégration à LouxosLab (projets, tickets, sessions). Local-first, gratuit, sans abonnement.",
+  "author": "LouxosCorporation",
+  "homepage_url": "https://louxos-lab.netlify.app",
+
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+
+  "host_permissions": [
+    "https://louxos-lab.netlify.app/*"
+  ],
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "32": "assets/icons/icon32.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    },
+    "default_title": "LouxosCorporation Inspector"
+  },
+
+  "background": {
+    "service_worker": "background/background.js",
+    "type": "module"
+  },
+
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": false
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/content.js"],
+      "css": ["content/content.css"],
+      "run_at": "document_end",
+      "type": "module"
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["editor/editor.html", "editor/editor.css", "editor/editor.js", "assets/icons/icon128.png"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+  }
+}
