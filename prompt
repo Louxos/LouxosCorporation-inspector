@@ -1,0 +1,1358 @@
+# PROJET : LOUXOSCORPORATION INSPECTOR
+
+## MISSION GÉNÉRALE
+
+Tu es chargé de concevoir, développer, tester et livrer une extension Google Chrome complète nommée **LouxosCorporation Inspector**.
+
+Il ne s'agit pas de créer une simple extension de capture d'écran ou un petit outil de signalement de bugs.
+
+L'objectif est de développer un véritable outil professionnel de diagnostic, d'inspection, d'enregistrement et d'analyse technique des applications et sites web.
+
+Le projet doit reprendre la simplicité d'utilisation et le workflow de Jam.dev, tout en intégrant des fonctionnalités avancées inspirées de Traceo et Midge.
+
+L'extension doit être conçue pour fonctionner indépendamment, mais également pour être intégrée à l'écosystème LouxosCorporation, notamment à LouxosLab.
+
+**Site LouxosLab :** https://louxos-lab.netlify.app
+
+**Documentation API à examiner :** https://louxos-lab.netlify.app/openapi.json
+
+Ces adresses sont des points de départ. Vérifie leur accessibilité et leur contenu réel avant de prendre des décisions techniques.
+
+---
+
+# 1. RÈGLES FONDAMENTALES DU PROJET
+
+Les règles suivantes sont obligatoires.
+
+### 1.1 Gratuité totale
+
+Le projet doit rester entièrement gratuit.
+
+- Aucun abonnement.
+- Aucune API payante obligatoire.
+- Aucun service externe payant.
+- Aucun hébergement payant obligatoire.
+- Aucun stockage payant.
+- Aucune fonctionnalité artificiellement bloquée derrière un abonnement.
+- Aucun coût obligatoire pour utiliser l'extension.
+
+Privilégie les technologies gratuites, les traitements locaux et les infrastructures déjà existantes.
+
+L'infrastructure LouxosLab doit être réutilisée lorsque cela est possible.
+
+Vérifie les éventuelles limites et les coûts indirects des solutions envisagées.
+
+Si une fonctionnalité risque d'engendrer des coûts, cherche d'abord une alternative gratuite.
+
+### 1.2 Qualité
+
+Ne livre pas une simple maquette.
+
+Les fonctionnalités présentées comme disponibles doivent réellement fonctionner.
+
+Ne laisse pas de boutons décoratifs, de faux traitements, de données fictives ou de fonctionnalités simulées dans la version finale.
+
+Si une fonctionnalité est techniquement impossible dans une extension Chrome classique, explique précisément pourquoi et propose la meilleure alternative réalisable.
+
+### 1.3 Confidentialité
+
+L'extension doit fonctionner selon une philosophie Local-first.
+
+Cela signifie :
+- Collecte locale par défaut.
+- Stockage local des rapports.
+- Pas d'envoi automatique silencieux.
+- Contrôle utilisateur avant toute transmission.
+- Permissions Chrome limitées au strict nécessaire.
+- Possibilité de supprimer les données.
+- Protection des informations sensibles.
+
+### 1.4 Architecture
+
+Construis une architecture propre, modulaire, maintenable et évolutive.
+
+Sépare les fonctionnalités :
+- Interface.
+- Capture.
+- Enregistrement.
+- Inspection.
+- Collecte technique.
+- Analyse.
+- Rapports.
+- Stockage.
+- Synchronisation.
+- Intégration LouxosLab.
+
+Ne concentre pas toute la logique dans un seul fichier JavaScript.
+
+---
+
+# 2. AUDIT PRÉALABLE DE LOUXOSLAB
+
+Cette étape est extrêmement importante.
+
+Avant de développer l'intégration, examine l'architecture réelle de LouxosLab.
+
+Tu dois notamment étudier :
+
+- L'architecture générale.
+- L'authentification.
+- Les permissions et les rôles.
+- Le système de projets.
+- Le système de tickets.
+- Le système de sessions.
+- Les API REST.
+- Les collections Firestore pertinentes.
+- Les notifications.
+- Le système de fichiers et de pièces jointes.
+- L'assistant IA.
+- Les mécanismes de synchronisation.
+- Les éventuels systèmes d'historique et de journalisation.
+
+Utilise la documentation API lorsqu'elle est accessible.
+
+Ne suppose jamais qu'une route existe simplement parce qu'elle serait utile.
+
+Ne crée pas de doublons de fonctionnalités déjà présentes.
+
+Ne modifie pas LouxosLab pendant cette mission.
+
+Le développement doit se faire dans le dépôt de l'extension.
+
+## 2.1 Audit obligatoire du système de sessions
+
+Le système de sessions LouxosLab est une dépendance fondamentale.
+
+L'extension doit utiliser le système existant.
+
+Elle ne doit surtout pas créer un chronomètre indépendant présenté comme une véritable session LouxosLab.
+
+Tu dois identifier :
+
+- Comment une session est créée.
+- Quels champs sont obligatoires.
+- Quels champs sont facultatifs.
+- Quelles questions doivent être renseignées.
+- Quelles validations sont nécessaires.
+- Quels rôles peuvent démarrer une session.
+- Comment une session devient active.
+- Comment sa durée est calculée.
+- Comment elle est mise en pause ou reprise, si cette possibilité existe.
+- Comment elle est clôturée.
+- Quels champs sont obligatoires à la clôture.
+- Quels bilans et commentaires sont demandés.
+- Quels statuts sont utilisés.
+- Comment les interruptions sont gérées.
+- Comment les erreurs et les doublons sont évités.
+
+L'extension doit respecter toutes les étapes réelles.
+
+Si LouxosLab impose des questions au démarrage ou à l'arrêt, l'extension doit les prendre en charge.
+
+Si une validation est refusée par LouxosLab, la session ne doit pas être considérée comme démarrée ou terminée.
+
+**La confirmation de LouxosLab fait autorité sur l'état réel de la session.**
+
+---
+
+# 3. CONCEPT ET FONCTIONNEMENT GÉNÉRAL
+
+L'extension doit permettre de diagnostiquer un problème rencontré sur un site web, de capturer son contexte, de collecter les informations techniques utiles et de préparer un rapport complet.
+
+Elle doit fonctionner selon deux modes principaux :
+
+1. Le mode session.
+2. Le mode capture rapide.
+
+## 3.1 Mode session
+
+Le mode session permet d'observer et de documenter une période de travail ou de test.
+
+Workflow :
+
+1. L'utilisateur ouvre l'extension.
+2. Il démarre une session LouxosLab.
+3. L'extension récupère la confirmation du démarrage.
+4. Elle collecte les informations techniques autorisées en arrière-plan.
+5. L'utilisateur navigue normalement sur le site.
+6. Il peut réaliser des captures et des annotations.
+7. Il peut mettre en pause ou reprendre si le système LouxosLab le permet.
+8. Il arrête la session.
+9. LouxosLab effectue sa véritable procédure de clôture.
+10. L'extension prépare un rapport complet.
+11. L'utilisateur vérifie les informations.
+12. Il choisit ce qu'il souhaite transmettre.
+13. Le rapport est envoyé à LouxosLab.
+
+## 3.2 Mode capture rapide
+
+Ce mode permet de signaler rapidement un problème sans démarrer une session complète.
+
+L'utilisateur doit pouvoir :
+- Capturer l'écran.
+- Annoter l'image.
+- Ajouter un commentaire.
+- Collecter les informations techniques disponibles et autorisées.
+- Prévisualiser le rapport.
+- Le conserver localement.
+- L'envoyer à LouxosLab si la connexion est disponible.
+
+Une capture rapide ne doit jamais créer automatiquement une session LouxosLab.
+
+---
+
+# 4. INTERFACE ET POPUP CHROME
+
+La popup doit être simple, rapide et professionnelle.
+
+Inspire-toi du fonctionnement de Jam.dev.
+
+Ne surcharge surtout pas l'interface.
+
+La direction artistique reste libre : choisis un style cohérent, moderne et agréable, sans imposer une esthétique futuriste excessive.
+
+## 4.1 État sans session
+
+La popup affiche :
+
+- Logo et nom LouxosCorporation Inspector.
+- État de connexion LouxosLab.
+- Bouton principal « Démarrer une session ».
+- Bouton secondaire « Capture rapide ».
+- Accès aux paramètres.
+
+## 4.2 État pendant une session
+
+La popup affiche uniquement les informations essentielles :
+
+- Indicateur de session active.
+- Durée de session.
+- Bouton de capture.
+- Pause/reprise si disponible.
+- Bouton d'arrêt.
+- Éventuellement un indicateur discret de collecte.
+
+## 4.3 État de clôture
+
+Afficher les informations nécessaires pour terminer la session conformément au processus LouxosLab.
+
+Ne pas contourner les questions obligatoires.
+
+## 4.4 État de préparation du rapport
+
+Afficher :
+- Résumé.
+- Captures.
+- Vidéos éventuelles.
+- Erreurs détectées.
+- Informations techniques.
+- Commentaires.
+- Étapes de reproduction.
+- Informations de confidentialité.
+
+Permettre de vérifier, modifier ou supprimer les éléments avant transmission.
+
+## 4.5 Interface secondaire
+
+Les fonctionnalités avancées peuvent être accessibles dans une interface dédiée plus complète.
+
+La popup ne doit pas devenir un tableau de bord surchargé.
+
+---
+
+# 5. SYSTÈME DE CAPTURE
+
+Développer un système complet de capture.
+
+Prendre en charge autant que possible :
+
+- Capture de l'écran.
+- Capture d'un onglet.
+- Capture d'une fenêtre.
+- Capture d'une zone sélectionnée.
+- Capture d'un élément de page.
+- Capture de la page entière lorsque techniquement possible.
+
+Chaque capture doit pouvoir être associée à :
+
+- Une date.
+- Une heure.
+- Une URL.
+- Un titre de page.
+- Une session.
+- Un commentaire.
+- Des informations techniques pertinentes.
+
+Les captures réalisées pendant une session doivent être ajoutées automatiquement au contexte de cette session.
+
+L'utilisateur doit pouvoir continuer sa session après une capture.
+
+---
+
+# 6. ÉDITEUR DE CAPTURES
+
+Développer un éditeur intégré.
+
+Fonctionnalités :
+
+### Annotation
+- Dessin libre.
+- Flèches.
+- Cercles.
+- Rectangles.
+- Texte.
+- Surlignage.
+- Numérotation.
+- Recadrage.
+- Redimensionnement.
+
+### Protection des données
+- Floutage libre.
+- Floutage rectangulaire.
+- Floutage circulaire.
+- Pixelisation.
+- Masquage opaque.
+- Masquage de texte.
+- Floutage d'images.
+
+### Édition
+- Annuler.
+- Rétablir.
+- Historique des modifications.
+- Prévisualisation.
+- Enregistrement.
+
+Les modifications de confidentialité doivent être irréversibles dans les fichiers exportés.
+
+Ne laisse pas les éléments masqués accessibles dans des calques ou métadonnées.
+
+L'original ne doit être conservé que si l'utilisateur l'a explicitement demandé, et doit rester local.
+
+---
+
+# 7. ENREGISTREMENT VIDÉO
+
+Prévoir un système d'enregistrement vidéo.
+
+Fonctionnalités :
+
+- Enregistrement d'un onglet.
+- Enregistrement d'une fenêtre.
+- Enregistrement d'écran lorsque les permissions le permettent.
+- Démarrage.
+- Pause.
+- Reprise.
+- Arrêt.
+- Prévisualisation.
+- Découpage.
+- Export.
+
+Utiliser MediaRecorder lorsque cela est adapté.
+
+## 7.1 GIF
+
+Permettre de transformer une séquence vidéo ou des captures en GIF lorsque c'est réalisable localement.
+
+## 7.2 Audio
+
+Prévoir un enregistrement vocal facultatif.
+
+## 7.3 Webcam
+
+Prévoir une webcam facultative.
+
+Aucune caméra ou capture audio ne doit être activée sans action et autorisation explicites.
+
+## 7.4 Session Replay
+
+Prévoir un système de reconstitution chronologique des événements observés.
+
+Il doit rester respectueux de la confidentialité.
+
+Ne pas enregistrer automatiquement les mots de passe, les données saisies ou les contenus sensibles.
+
+---
+
+# 8. HISTORIQUE DES INTERACTIONS
+
+Collecter les événements techniques utiles à la compréhension d'un problème.
+
+Exemples :
+
+- Clics.
+- Navigation.
+- Changements d'URL.
+- Scroll.
+- Changements de page.
+- Chargement d'éléments.
+- Erreurs.
+- Captures.
+- Actions importantes.
+
+Chaque événement doit disposer d'un timestamp.
+
+Les événements doivent pouvoir être consultés dans une chronologie.
+
+Ne pas enregistrer par défaut le contenu des champs de saisie.
+
+Éviter toute collecte inutile de données personnelles.
+
+---
+
+# 9. CONSOLE JAVASCRIPT
+
+Développer une collecte avancée des informations Console.
+
+Prendre en charge :
+
+- console.log.
+- console.info.
+- console.warn.
+- console.error.
+- Exceptions JavaScript.
+- Erreurs non interceptées.
+- Promesses rejetées.
+- Stack traces.
+- Fichiers sources.
+- Lignes.
+- Colonnes.
+- Horodatages.
+
+Prévoir :
+
+- Filtres par niveau.
+- Recherche.
+- Regroupement.
+- Chronologie.
+- Consultation détaillée.
+- Association avec les captures et les événements.
+
+L'utilisateur doit pouvoir comprendre rapidement quelles erreurs sont importantes.
+
+Ne pas présenter une erreur comme certaine si son origine reste inconnue.
+
+---
+
+# 10. ANALYSE NETWORK
+
+Développer un outil d'analyse des requêtes réseau.
+
+Collecter lorsque disponible :
+
+- URL.
+- Méthode HTTP.
+- Statut.
+- Durée.
+- Taille.
+- Type de ressource.
+- Domaine.
+- Initiateur.
+- Redirections.
+- Requêtes échouées.
+- Requêtes lentes.
+- Erreurs API.
+
+Prévoir :
+
+- Network Waterfall.
+- Filtres.
+- Recherche.
+- Groupement par domaine.
+- Tri.
+- Consultation détaillée.
+- Chronologie.
+- Association avec les erreurs et les captures.
+
+Ne pas collecter systématiquement les corps des requêtes ou réponses.
+
+Ne pas enregistrer les cookies, tokens, mots de passe ou en-têtes d'authentification.
+
+Toute inspection avancée de données potentiellement sensibles doit être explicitement autorisée et filtrée.
+
+---
+
+# 11. INSPECTION DOM, HTML ET CSS
+
+Développer un véritable inspecteur d'éléments.
+
+## 11.1 DOM
+
+Afficher :
+
+- Structure DOM.
+- Balises.
+- Identifiants.
+- Classes.
+- Attributs non sensibles.
+- Parents.
+- Enfants.
+- Relations entre éléments.
+
+## 11.2 CSS
+
+Afficher :
+
+- Dimensions.
+- Position.
+- Marges.
+- Padding.
+- Couleurs.
+- Polices.
+- Bordures.
+- Ombres.
+- Flexbox.
+- Grid.
+- Z-index.
+- Propriétés calculées.
+- Styles appliqués.
+
+## 11.3 Outils supplémentaires
+
+Prévoir :
+
+- Element Selector.
+- Element Highlight.
+- Color Picker.
+- Font Inspector.
+- Inspection CSS.
+- Prévisualisation de modifications CSS lorsque possible.
+
+L'utilisateur doit pouvoir cliquer sur un élément de la page pour l'inspecter.
+
+Les contenus personnels et les champs sensibles doivent être exclus ou masqués.
+
+---
+
+# 12. PERFORMANCE ET CHARGEMENT
+
+Développer un module de diagnostic des performances.
+
+Collecter les informations disponibles :
+
+- Temps de chargement.
+- Ressources lentes.
+- Images manquantes.
+- Fichiers introuvables.
+- Erreurs de chargement.
+- Ressources bloquées.
+- Temps de réponse.
+- Informations de navigation.
+
+Prévoir les Web Vitals lorsqu'ils sont accessibles :
+
+- LCP.
+- CLS.
+- INP.
+
+Permettre d'identifier les éléments pouvant contribuer à un problème de performance.
+
+Ne pas présenter une simple corrélation comme une preuve de causalité.
+
+---
+
+# 13. ENVIRONNEMENT TECHNIQUE
+
+Pour chaque rapport, collecter les informations pertinentes :
+
+- Navigateur.
+- Version du navigateur.
+- Système d'exploitation.
+- Résolution.
+- Dimensions de fenêtre.
+- Langue.
+- Fuseau horaire.
+- URL.
+- Titre de page.
+- Date.
+- Heure.
+- Informations techniques disponibles.
+
+Ne pas collecter d'identifiants personnels inutiles.
+
+---
+
+# 14. OUTILS DE DIAGNOSTIC AVANCÉS
+
+Prévoir des outils complémentaires.
+
+### Broken Links
+Identifier les liens qui semblent ne pas fonctionner.
+
+### Missing Assets
+Identifier les ressources manquantes.
+
+### Failed Resources
+Identifier les ressources qui échouent à charger.
+
+### Responsive Preview
+Permettre de vérifier le rendu à différentes dimensions d'écran lorsque techniquement possible.
+
+### Accessibilité
+Effectuer des vérifications de base sur :
+- Attributs alt.
+- Structure des titres.
+- Libellés.
+- Contrastes lorsque mesurables.
+- Attributs ARIA.
+- Éléments interactifs.
+
+### SEO
+Vérifier :
+- Titre.
+- Description.
+- Métadonnées.
+- Balises importantes.
+- Structure générale.
+
+### Comparaison
+Permettre de comparer :
+- Deux captures.
+- Deux rapports.
+- Deux sessions.
+
+---
+
+# 15. DÉTECTION DES DONNÉES SENSIBLES
+
+Créer un système de détection automatique.
+
+Détecter potentiellement :
+
+- Adresses e-mail.
+- Numéros de téléphone.
+- Adresses postales.
+- Noms d'utilisateur.
+- Identifiants.
+- Tokens.
+- Clés API.
+- Informations personnelles.
+
+L'utilisateur doit pouvoir vérifier et modifier les détections.
+
+La protection doit concerner :
+
+- Captures.
+- Vidéos.
+- Console.
+- Network.
+- DOM.
+- Rapports.
+- Exports.
+
+Ne jamais transmettre de données sensibles sans validation.
+
+Les masquages doivent être appliqués aux fichiers exportés eux-mêmes, et pas seulement à leur affichage.
+
+---
+
+# 16. ANALYSE INTELLIGENTE DES BUGS
+
+Développer un système d'analyse permettant de rapprocher les différentes informations collectées.
+
+Fonctionnalités :
+
+- Regrouper les erreurs similaires.
+- Identifier les erreurs potentiellement critiques.
+- Repérer les requêtes échouées.
+- Identifier les ressources manquantes.
+- Reconstruire la chronologie.
+- Associer une erreur à une action.
+- Associer une erreur à une capture.
+- Générer des étapes de reproduction.
+- Identifier des causes potentielles.
+- Proposer des pistes de correction.
+
+Les hypothèses doivent être clairement distinguées des faits observés.
+
+Ne jamais inventer une cause technique.
+
+---
+
+# 17. GÉNÉRATION DE RAPPORTS
+
+Chaque diagnostic doit pouvoir produire un rapport structuré.
+
+Informations possibles :
+
+- Identifiant du rapport.
+- Projet associé.
+- Session associée.
+- URL.
+- Date.
+- Durée.
+- Description.
+- Gravité estimée.
+- Environnement.
+- Erreurs Console.
+- Informations Network.
+- Erreurs JavaScript.
+- Captures.
+- Vidéos facultatives.
+- Historique des interactions.
+- Étapes de reproduction.
+- Commentaires.
+- Analyse.
+- État de confidentialité.
+
+L'utilisateur doit pouvoir modifier le rapport avant son envoi.
+
+## 17.1 Exports
+
+Prévoir :
+
+- HTML autonome.
+- JSON.
+- PNG.
+- GIF.
+- Vidéo lorsque disponible.
+
+Les exports doivent être lisibles et exploitables sans l'extension.
+
+---
+
+# 18. HISTORIQUE LOCAL
+
+Créer une bibliothèque locale des diagnostics.
+
+Fonctionnalités :
+
+- Historique.
+- Recherche.
+- Filtres.
+- Tri.
+- Regroupement par projet.
+- Regroupement par URL.
+- Recherche par erreur.
+- Filtrage par date.
+- Filtrage par gravité.
+- Consultation des anciens rapports.
+- Comparaison.
+- Suppression.
+- Export.
+- Synchronisation.
+
+Utiliser IndexedDB ou une solution locale adaptée.
+
+La suppression doit réellement supprimer les données locales concernées.
+
+---
+
+# 19. INTÉGRATION AVEC LOUXOSLAB
+
+L'intégration LouxosLab est un objectif majeur.
+
+L'extension doit pouvoir se connecter à :
+
+https://louxos-lab.netlify.app
+
+Elle doit utiliser l'authentification et les API réellement disponibles.
+
+Ne crée pas une deuxième authentification indépendante si celle de LouxosLab peut être réutilisée proprement.
+
+## 19.1 Connexion
+
+Prévoir :
+
+- Connexion à LouxosLab.
+- Vérification de l'état de connexion.
+- Gestion de l'expiration.
+- Gestion des erreurs.
+- Déconnexion.
+- Stockage sécurisé des informations nécessaires.
+
+Aucun secret ne doit être écrit en clair dans le code source.
+
+## 19.2 Projets
+
+Permettre de récupérer les projets accessibles à l'utilisateur.
+
+Lorsqu'un rapport est envoyé, l'utilisateur peut choisir son projet.
+
+## 19.3 Tickets
+
+Permettre :
+
+- De créer un nouveau ticket.
+- De compléter un ticket existant.
+- D'ajouter un rapport.
+- D'ajouter des captures.
+- D'ajouter une vidéo si l'infrastructure le permet.
+- D'ajouter les étapes de reproduction.
+- D'ajouter les informations techniques.
+- D'ajouter l'analyse.
+
+Respecter les schémas et permissions réels de l'API.
+
+## 19.4 Sessions
+
+L'extension doit utiliser le véritable système de sessions LouxosLab.
+
+Le démarrage et la clôture doivent suivre les procédures existantes.
+
+Les sessions doivent être reconnues dans LouxosLab comme de véritables sessions.
+
+Ne jamais créer un système parallèle.
+
+## 19.5 Assistant
+
+Prévoir l'utilisation de l'assistant IA déjà existant.
+
+L'utilisateur doit pouvoir lui transmettre un rapport pour :
+
+- Résumer le bug.
+- Analyser les erreurs.
+- Étudier les requêtes.
+- Identifier des causes possibles.
+- Proposer des corrections.
+- Générer des étapes de reproduction.
+- Préparer un ticket.
+
+Ne crée pas une nouvelle API IA payante.
+
+Réutilise les capacités existantes si elles sont accessibles.
+
+L'assistant ne doit jamais modifier du code ou effectuer un push GitHub sans autorisation explicite.
+
+## 19.6 Autres modules
+
+Étudie les possibilités d'intégration avec :
+
+- Projects.
+- Tickets.
+- Assistant.
+- GitHub.
+- Team.
+- Inbox.
+
+N'utilise que les fonctionnalités réellement existantes et autorisées.
+
+---
+
+# 20. SYNCHRONISATION ET FIABILITÉ
+
+L'extension doit résister aux interruptions.
+
+Prévoir :
+
+- Perte de connexion.
+- Reconnexion.
+- Fermeture d'onglet.
+- Fermeture du navigateur.
+- Désactivation de l'extension.
+- Erreur API.
+- Expiration de session.
+- Échec de synchronisation.
+- Doublons.
+- Sessions fantômes.
+
+Les données doivent rester disponibles localement tant qu'elles ne sont pas correctement synchronisées.
+
+Prévoir une file d'attente de synchronisation.
+
+Utiliser des mécanismes d'idempotence pour éviter les doublons.
+
+Ne jamais considérer une opération comme réussie sans confirmation du serveur.
+
+Si la session LouxosLab est interrompue, l'extension doit signaler clairement la situation et permettre une récupération fiable.
+
+---
+
+# 21. ARCHITECTURE TECHNIQUE
+
+Technologies envisagées :
+
+- Chrome Extension Manifest V3.
+- JavaScript.
+- HTML.
+- CSS.
+- Chrome Extensions API.
+- IndexedDB.
+- MediaRecorder.
+- Canvas.
+- REST API.
+- Firestore uniquement lorsque nécessaire via l'infrastructure existante.
+
+Étudie les possibilités de `chrome.debugger` pour les fonctions avancées Console et Network.
+
+Identifie les limitations de Chrome.
+
+Certaines fonctionnalités peuvent nécessiter des permissions sensibles ou des autorisations supplémentaires.
+
+Explique-les clairement.
+
+Ne demande pas toutes les permissions possibles sans justification.
+
+L'extension doit fonctionner sur Chrome et être compatible autant que possible avec Microsoft Edge.
+
+---
+
+# 22. ORGANISATION DU CODE
+
+Construis une structure claire.
+
+Exemple d'organisation à adapter selon les besoins :
+
+- manifest.json
+- background/
+- popup/
+- content/
+- capture/
+- recording/
+- inspector/
+- console/
+- network/
+- performance/
+- reports/
+- storage/
+- privacy/
+- louxoslab/
+- assets/
+- settings/
+- tests/
+- documentation/
+
+Ne suis pas aveuglément cette structure si une meilleure architecture est justifiée.
+
+L'important est d'avoir un projet propre et maintenable.
+
+---
+
+# 23. PRÉPARATION DE L'INTÉGRATION POUR L'AGENT LOUXOSLAB
+
+Cette partie est obligatoire.
+
+L'extension étant développée séparément de LouxosLab, tu dois préparer dès maintenant tous les éléments nécessaires à sa future intégration.
+
+**Attention : l'agent LouxosLab n'est pas chargé de développer l'extension. Il interviendra après ton travail pour effectuer la connexion côté LouxosLab.**
+
+Tu dois donc anticiper ses besoins.
+
+## 23.1 Préparation technique
+
+Prévois une architecture d'intégration claire comprenant :
+
+- Les points d'entrée de l'API LouxosLab utilisés.
+- Les opérations nécessaires.
+- Les schémas des données échangées.
+- Les informations d'authentification nécessaires.
+- Les permissions attendues.
+- Les mécanismes de synchronisation.
+- Les relations entre rapports, tickets, projets et sessions.
+- La gestion des erreurs.
+- Les retours attendus par l'extension.
+- Les éventuelles modifications nécessaires côté LouxosLab.
+
+Ne développe pas de fausses routes pour simplifier l'intégration.
+
+Si une fonctionnalité n'existe pas dans l'API, indique-le clairement.
+
+## 23.2 Documentation obligatoire
+
+Créer un document dédié :
+
+`LOUXOSLAB_INTEGRATION.md`
+
+Ce document doit expliquer précisément :
+
+1. Le fonctionnement de l'extension.
+2. Son architecture.
+3. Les fonctionnalités à connecter.
+4. Les API existantes utilisées.
+5. Les données transmises.
+6. Les données reçues.
+7. Le système d'authentification.
+8. Le système de sessions.
+9. Le système de tickets.
+10. Le système de projets.
+11. Les pièces jointes.
+12. Les notifications éventuelles.
+13. Les erreurs possibles.
+14. Les tests à effectuer.
+15. Les éventuels développements nécessaires côté LouxosLab.
+
+Ajouter des exemples concrets de structures JSON lorsque cela est utile, en s'appuyant uniquement sur les schémas réellement vérifiés.
+
+## 23.3 Interface d'intégration
+
+Prévoir un module dédié dans le code de l'extension pour centraliser les communications avec LouxosLab.
+
+L'objectif est que l'agent LouxosLab puisse comprendre rapidement comment connecter son application à l'extension.
+
+Évite les dépendances inutiles entre les deux projets.
+
+## 23.4 Ne pas modifier LouxosLab
+
+Pendant cette mission :
+
+- Ne modifie pas le dépôt LouxosLab.
+- Ne crée pas de routes dans LouxosLab.
+- Ne modifie pas Firestore.
+- Ne change pas l'authentification.
+- Ne modifie pas les tickets.
+- Ne modifie pas les sessions.
+
+Tu dois uniquement préparer l'extension et documenter les besoins d'intégration.
+
+---
+
+# 24. MESSAGE DE PASSATION AUTOMATIQUE
+
+À la toute fin du développement, tu dois obligatoirement me fournir un second livrable directement dans ta réponse finale.
+
+Ce livrable est un message destiné à être copié-collé dans le chat de l'agent LouxosLab.
+
+Il doit être entièrement rédigé et exploitable.
+
+Je ne veux pas avoir à le rédiger moi-même.
+
+## Ce message doit contenir :
+
+- Une présentation de LouxosCorporation Inspector.
+- Son fonctionnement général.
+- Son architecture technique.
+- Son système d'authentification.
+- Les API utilisées.
+- Les données échangées.
+- Le fonctionnement des sessions.
+- L'intégration des projets.
+- L'intégration des tickets.
+- L'intégration de l'assistant IA.
+- Les éventuelles pièces jointes.
+- Les éventuelles modifications nécessaires côté LouxosLab.
+- Les fichiers de documentation à consulter.
+- Les étapes d'intégration.
+- Les tests à effectuer.
+- Les points de vigilance.
+
+Il doit expliquer précisément à l'agent LouxosLab ce qu'il doit faire.
+
+Il doit également distinguer clairement :
+
+1. Ce qui est déjà développé dans l'extension.
+2. Ce qui est déjà disponible dans LouxosLab.
+3. Ce qui reste à développer côté LouxosLab.
+4. Ce qui doit être testé entre les deux systèmes.
+
+Ne lui demande pas de refaire le travail déjà effectué.
+
+Ne lui demande pas de développer une seconde extension.
+
+Ne lui demande pas de reconstruire les fonctionnalités déjà présentes dans LouxosLab.
+
+Le message doit être suffisamment détaillé pour que l'agent puisse réaliser l'intégration sans devoir deviner les informations techniques.
+
+**FORMAT OBLIGATOIRE :**
+
+À la fin de ta réponse, fournis un bloc de texte autonome, prêt à copier-coller dans le chat de l'agent LouxosLab.
+
+Ajoute un titre explicite :
+
+`MESSAGE À TRANSMETTRE À L'AGENT LOUXOSLAB`
+
+Ne génère pas ce message avant que le développement et l'audit technique soient terminés.
+
+---
+
+# 25. INSTALLATION SUR GOOGLE CHROME
+
+L'extension doit être livrée de manière à pouvoir être installée facilement sur Google Chrome.
+
+La méthode d'installation par défaut doit être :
+
+**Charger l'extension non empaquetée.**
+
+Je ne veux pas être obligé de compiler ou d'empaqueter l'extension pour pouvoir l'utiliser.
+
+## 25.1 Préparation du dossier
+
+Fournir un dossier complet contenant :
+
+- manifest.json.
+- Tous les fichiers JavaScript.
+- Tous les fichiers HTML.
+- Tous les fichiers CSS.
+- Les ressources graphiques.
+- Les dépendances nécessaires.
+- Les fichiers de configuration nécessaires.
+
+Le fichier `manifest.json` doit se trouver à la racine du dossier.
+
+Le dossier doit être directement compatible avec le chargement non empaqueté de Chrome.
+
+## 25.2 Procédure d'installation
+
+La procédure communiquée doit être très simple :
+
+1. Télécharger le dossier de l'extension.
+2. Décompresser l'archive si nécessaire.
+3. Ouvrir Google Chrome.
+4. Accéder à `chrome://extensions`.
+5. Activer le « Mode développeur ».
+6. Cliquer sur « Charger l'extension non empaquetée ».
+7. Sélectionner le dossier contenant `manifest.json`.
+
+L'extension doit ensuite apparaître dans Chrome.
+
+## 25.3 Mises à jour
+
+Lorsqu'une nouvelle version est disponible :
+
+- L'utilisateur doit pouvoir remplacer les fichiers.
+- Il doit pouvoir recharger l'extension depuis `chrome://extensions`.
+- Il ne doit pas avoir à recommencer toute la configuration inutilement.
+
+Prévoir une documentation simple.
+
+## 25.4 Empaquetage facultatif
+
+La création d'un fichier `.crx` est facultative.
+
+Elle ne doit pas être nécessaire au développement ou à l'installation locale.
+
+## 25.5 Chrome Web Store
+
+La publication sur le Chrome Web Store est facultative.
+
+Ne dépense aucun argent pour cette publication.
+
+Ne conditionne jamais le fonctionnement de l'extension à une publication sur le Store.
+
+## 25.6 Livrables d'installation
+
+Fournir obligatoirement :
+
+- Le dossier complet.
+- Un `manifest.json` valide.
+- Une version testée.
+- Un guide d'installation.
+- Un guide de mise à jour.
+
+L'objectif est que je puisse installer l'extension sans connaissances techniques particulières.
+
+---
+
+# 26. PARAMÈTRES
+
+Créer une interface de paramètres permettant de gérer :
+
+- Connexion LouxosLab.
+- Préférences de capture.
+- Préférences d'enregistrement.
+- Collecte Console.
+- Collecte Network.
+- Collecte des interactions.
+- Confidentialité.
+- Détection des données sensibles.
+- Stockage.
+- Synchronisation.
+- Notifications.
+- Raccourcis clavier.
+- Préférences d'export.
+
+Les paramètres doivent être enregistrés localement.
+
+---
+
+# 27. TESTS OBLIGATOIRES
+
+Ne considère pas le projet comme terminé tant que les tests essentiels ne sont pas effectués.
+
+## 27.1 Tests d'installation
+
+- Chargement non empaqueté.
+- Vérification du manifest.
+- Démarrage de l'extension.
+- Ouverture de la popup.
+- Accès aux paramètres.
+- Vérification des permissions.
+
+## 27.2 Tests de capture
+
+- Capture d'onglet.
+- Capture d'écran.
+- Capture de zone.
+- Annotation.
+- Floutage.
+- Export.
+
+## 27.3 Tests d'enregistrement
+
+- Démarrage.
+- Pause.
+- Reprise.
+- Arrêt.
+- Prévisualisation.
+- Export.
+
+## 27.4 Tests techniques
+
+- Console.
+- Network.
+- Erreurs JavaScript.
+- Inspection DOM.
+- Inspection CSS.
+- Performance.
+- Ressources manquantes.
+
+## 27.5 Tests de sessions
+
+- Démarrage réel.
+- Validation des champs obligatoires.
+- Refus de validation.
+- Session active.
+- Interruption.
+- Reconnexion.
+- Clôture réelle.
+- Validation des champs de clôture.
+- Vérification de l'état dans LouxosLab.
+
+## 27.6 Tests de synchronisation
+
+- Connexion.
+- Déconnexion.
+- Erreur API.
+- Perte réseau.
+- Reconnexion.
+- Doublons.
+- Envoi d'un rapport.
+- Création d'un ticket.
+- Complétion d'un ticket existant.
+
+## 27.7 Tests de confidentialité
+
+- Détection des données sensibles.
+- Masquage des captures.
+- Protection des logs.
+- Protection des requêtes.
+- Suppression locale.
+- Vérification des exports.
+
+Documente les résultats.
+
+Ne prétends jamais qu'un test a réussi s'il n'a pas réellement été effectué.
+
+---
+
+# 28. MÉTHODE DE DÉVELOPPEMENT
+
+Travaille de manière structurée.
+
+### Étape 1 : Audit
+Examine les besoins, les limitations techniques et les API disponibles.
+
+### Étape 2 : Architecture
+Définis une architecture cohérente et modulaire.
+
+### Étape 3 : Développement du cœur
+Développe la popup, le système de capture, les sessions et le stockage.
+
+### Étape 4 : Outils avancés
+Développe Console, Network, DOM, CSS, Performance et les outils d'inspection.
+
+### Étape 5 : Rapports
+Développe l'analyse, l'éditeur et les exports.
+
+### Étape 6 : Préparation LouxosLab
+Développe le module de communication et rédige la documentation d'intégration.
+
+### Étape 7 : Tests
+Effectue les tests et corrige les problèmes.
+
+### Étape 8 : Livraison
+Prépare le dossier installable et la documentation.
+
+### Étape 9 : Passation
+Génère le message complet destiné à l'agent LouxosLab.
+
+Ne sacrifie pas la qualité pour terminer rapidement.
+
+Si une fonctionnalité est trop complexe, commence par une version réellement fonctionnelle et documente les limites restantes.
+
+---
+
+# 29. LIVRABLES FINAUX OBLIGATOIRES
+
+À la fin du projet, je veux obtenir :
+
+### A. Extension
+- Extension Chrome complète.
+- Code source organisé.
+- Manifest valide.
+- Toutes les fonctionnalités réellement développées.
+- Compatibilité Chrome.
+- Compatibilité Edge autant que possible.
+
+### B. Installation
+- Dossier directement chargeable dans Chrome.
+- Guide d'installation.
+- Guide de mise à jour.
+
+### C. Documentation
+- README.md.
+- LOUXOSLAB_INTEGRATION.md.
+- Documentation technique.
+- Documentation des permissions.
+- Documentation des fonctionnalités.
+- Documentation des limitations éventuelles.
+
+### D. Tests
+- Résultats des tests.
+- Bugs corrigés.
+- Limitations identifiées.
+- Fonctionnalités restant éventuellement à terminer.
+
+### E. Intégration
+- Module de communication LouxosLab.
+- Documentation des API.
+- Schémas des données.
+- Instructions de connexion.
+- Liste des éventuelles adaptations nécessaires côté LouxosLab.
+
+### F. Message de passation
+Un message complet, prêt à copier-coller dans le chat de l'agent LouxosLab.
+
+Ce message doit lui expliquer exactement comment terminer l'intégration des deux projets.
+
+---
+
+# 30. CRITÈRES DE RÉUSSITE
+
+Le projet sera considéré comme réussi si :
+
+1. L'extension fonctionne réellement sur Chrome.
+2. Elle peut être installée avec « Charger l'extension non empaquetée ».
+3. Sa popup reste simple et agréable.
+4. Les captures fonctionnent.
+5. L'enregistrement fonctionne lorsque les permissions le permettent.
+6. Les outils de diagnostic collectent des informations réelles.
+7. Les rapports sont exploitables.
+8. Les données sensibles sont protégées.
+9. Les données peuvent être conservées localement.
+10. Le système de sessions LouxosLab est respecté.
+11. Les tickets et projets sont préparés pour l'intégration.
+12. L'architecture permet une connexion propre avec LouxosLab.
+13. La documentation technique est complète.
+14. Le message de passation est prêt à être transmis à l'autre agent.
+15. Aucune dépense obligatoire n'est nécessaire.
+
+---
+
+# CONSIGNE FINALE
+
+Développe **LouxosCorporation Inspector** comme un véritable produit logiciel, pas comme une démonstration.
+
+Privilégie la fiabilité, la simplicité d'utilisation, la confidentialité et la qualité technique.
+
+Ne fais pas de modifications dans LouxosLab pendant cette mission.
+
+Prépare tout pour que son agent puisse ensuite effectuer l'intégration proprement.
+
+Ne prétends pas avoir terminé une fonctionnalité qui n'est pas opérationnelle.
+
+Ne laisse pas de fausses fonctionnalités dans la version finale.
+
+Vérifie que le dossier livré est directement installable sur Chrome.
+
+Et surtout, lorsque tout le travail est terminé, donne-moi obligatoirement le message de passation complet destiné à l'agent LouxosLab, dans un bloc séparé et prêt à copier-coller.
+
+**Le résultat attendu : une extension de diagnostic web complète, gratuite, indépendante, professionnelle et prête à rejoindre l'écosystème LouxosCorporation.**
