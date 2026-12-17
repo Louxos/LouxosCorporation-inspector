@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LouxosCorporation Extensions</title>
+  <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="common/nav.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Barre supérieure -->
+    <header class="app-header">
+      <div class="header-brand" id="header-brand">
+        <img src="../../assets/icons/icon48.png" alt="Logo" class="brand-logo" />
+        <span class="brand-name">LouxosCorporation Extensions</span>
+        <span class="module-title" id="module-title">Accueil</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-theme" title="Changer de thème">🌙</button>
+        <button class="icon-btn" id="btn-louxoslab" title="Connexion LouxosLab">⟡</button>
+        <button class="icon-btn" id="btn-settings" title="Paramètres">⚙</button>
+        <button class="icon-btn" id="btn-help" title="Aide">?</button>
+      </div>
+    </header>
+
+    <!-- Navigation latérale -->
+    <nav class="app-nav" id="app-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Général</div>
+        <button class="nav-item active" data-module="home">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Accueil</span>
+        </button>
+        <button class="nav-item" data-module="history">
+          <span class="nav-icon">📜</span>
+          <span class="nav-label">Historique</span>
+        </button>
+        <button class="nav-item" data-module="favorites">
+          <span class="nav-icon">★</span>
+          <span class="nav-label">Favoris</span>
+        </button>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Outils</div>
+        <button class="nav-item" data-module="snippets">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label">Snippets &amp; Raccourcis</span>
+        </button>
+        <button class="nav-item" data-module="inspector">
+          <span class="nav-icon">🐞</span>
+          <span class="nav-label">Inspector &amp; Bug Reporter</span>
+        </button>
+        <button class="nav-item" data-module="element-inspector">
+          <span class="nav-icon">🔍</span>
+          <span class="nav-label">Element Inspector</span>
+        </button>
+        <button class="nav-item" data-module="network">
+          <span class="nav-icon">🌐</span>
+          <span class="nav-label">Network Monitor</span>
+        </button>
+        <button class="nav-item" data-module="storage">
+          <span class="nav-icon">💾</span>
+          <span class="nav-label">Storage Manager</span>
+        </button>
+        <button class="nav-item" data-module="design-extractor">
+          <span class="nav-icon">🎨</span>
+          <span class="nav-label">Design Extractor</span>
+        </button>
+        <button class="nav-item" data-module="page-ruler">
+          <span class="nav-icon">📏</span>
+          <span class="nav-label">Page Ruler</span>
+        </button>
+        <button class="nav-item" data-module="responsive-tester">
+          <span class="nav-icon">📱</span>
+          <span class="nav-label">Responsive Tester</span>
+        </button>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Configuration</div>
+        <button class="nav-item" data-module="settings">
+          <span class="nav-icon">⚙</span>
+          <span class="nav-label">Paramètres</span>
+        </button>
+        <button class="nav-item" data-module="louxoslab">
+          <span class="nav-icon">🔗</span>
+          <span class="nav-label">Intégration LouxosLab</span>
+        </button>
+        <button class="nav-item" data-module="sync">
+          <span class="nav-icon">☁</span>
+          <span class="nav-label">Synchronisation</span>
+        </button>
+        <button class="nav-item" data-module="about">
+          <span class="nav-icon">ℹ</span>
+          <span class="nav-label">À propos</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="app-main">
+      <div class="app-content" id="app-content">
+        <!-- Le contenu du module actif est injecté ici -->
+      </div>
+    </main>
+  </div>
+
+  <template id="module-template">
+    <section class="module-view">
+      <div class="module-header">
+        <h2 class="module-view-title" id="view-title"></h2>
+        <div class="module-view-actions" id="view-actions"></div>
+      </div>
+      <div class="module-body" id="view-body"></div>
+    </section>
+  </template>
+
+  <!-- Notifications toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

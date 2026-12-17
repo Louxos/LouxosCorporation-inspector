@@ -1,0 +1,20 @@
+/* LouxosCorporation Extensions — Navigation commune */
+/* Les styles principaux sont dans app.css ; ce fichier contient les ajustements spécifiques. */
+
+.nav-item {
+  position: relative;
+}
+.nav-item::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid currentColor;
+  opacity: 0.4;
+  pointer-events: none;
+}

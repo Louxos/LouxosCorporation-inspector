@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bienvenue — LouxosCorporation Inspector</title>
+  <link rel="stylesheet" href="onboarding.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <img src="../assets/icons/icon128.png" alt="Logo" class="logo" />
+      <div>
+        <div class="page-title">Bienvenue dans LouxosCorporation Inspector</div>
+        <div class="page-sub">Outil de diagnostic web &bull; Local-first &bull; Gratuit</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="intro">
+        <h2>Connectez votre compte LouxosLab</h2>
+        <p>
+          Pour utiliser l'extension avec <strong>LouxosLab</strong>, vous devez lier votre compte.
+          Deux informations sont nécessaires :
+        </p>
+        <ul>
+          <li><strong>Clé API LouxosLab</strong> — commence par <code>llx_…</code>. Disponible dans LouxosLab &rarr; Paramètres &rarr; Intégrations &amp; API.</li>
+          <li><strong>Jeton Firebase</strong> — l'ID token de votre session connectée (<code>X-Louxos-User-Token</code>). Requis pour démarrer, mettre en pause ou arrêter une vraie session LouxosLab depuis l'extension.</li>
+        </ul>
+        <p class="hint">
+          Aucune donnée n'est envoyée automatiquement. Tout reste stocké <strong>localement</strong> sur votre ordinateur.
+          Vous gardez le contrôle total avant toute transmission vers LouxosLab.
+        </p>
+      </section>
+
+      <section class="form-card">
+        <h3>Configuration</h3>
+        <div class="field">
+          <label for="api-key">Clé API LouxosLab <code>llx_…</code></label>
+          <input type="password" id="api-key" placeholder="llx_votre_cle_api" />
+          <p class="note">Stockée localement uniquement. Jamais écrite dans le code source.</p>
+        </div>
+        <div class="field">
+          <label for="firebase-token">Jeton Firebase (X-Louxos-User-Token)</label>
+          <input type="password" id="firebase-token" placeholder="Jeton ID Firebase…" />
+          <p class="note">Obtenable depuis la console développeur de LouxosLab (onglet connecté).</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-save">Enregistrer et se connecter</button>
+          <button class="btn" id="btn-skip">Plus tard</button>
+        </div>
+        <div id="form-msg" class="msg"></div>
+      </section>
+
+      <section class="links">
+        <h3>Liens utiles</h3>
+        <ul>
+          <li><a href="https://louxos-lab.netlify.app" target="_blank" rel="noopener">Aller sur LouxosLab</a></li>
+          <li><a href="https://louxos-lab.netlify.app/openapi.json" target="_blank" rel="noopener">Documentation API LouxosLab</a></li>
+          <li><a href="#" id="link-doc">Documentation de l'extension</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>LouxosCorporation Inspector &bull; v1.0.0 &bull; Gratuit &bull; Aucun abonnement</span>
+    </footer>
+  </div>
+  <script type="module" src="onboarding.js"></script>
+</body>
+</html>

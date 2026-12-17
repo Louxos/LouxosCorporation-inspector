@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Éditeur de capture — LouxosCorporation Inspector</title>
+  <link rel="stylesheet" href="editor.css" />
+</head>
+<body>
+  <div class="editor">
+    <header class="editor-header">
+      <div class="editor-title">Éditeur de capture</div>
+      <div class="editor-sub" id="editor-meta"></div>
+    </header>
+
+    <nav class="toolbar">
+      <div class="t-group">
+        <button class="t-btn tool" data-tool="select" title="Sélection / déplacement">↬</button>
+        <button class="t-btn tool" data-tool="draw" title="Dessin libre">✎ Dessin</button>
+        <button class="t-btn tool" data-tool="arrow" title="Flèche">→</button>
+        <button class="t-btn tool" data-tool="rect" title="Rectangle">▭</button>
+        <button class="t-btn tool" data-tool="circle" title="Cercle/ellipse">◯</button>
+        <button class="t-btn tool" data-tool="text" title="Texte">T</button>
+        <button class="t-btn tool" data-tool="highlight" title="Surligneur">═</button>
+      </div>
+      <div class="t-group">
+        <button class="t-btn tool" data-tool="blur" title="Floutage libre">💧 Flou</button>
+        <button class="t-btn tool" data-tool="blur-rect" title="Floutage rectangulaire">▭ Flou</button>
+        <button class="t-btn tool" data-tool="blur-circle" title="Floutage circulaire">◯ Flou</button>
+        <button class="t-btn tool" data-tool="pixelate" title="Pixelisation">▩ Pixels</button>
+        <button class="t-btn tool" data-tool="mask" title="Masque opaque">█ Masque</button>
+      </div>
+      <div class="t-group">
+        <label class="t-btn">Couleur <input type="color" id="tool-color" value="#ef4444" /></label>
+        <label class="t-btn">Épaisseur <input type="range" id="tool-width" min="1" max="40" value="6" /></label>
+        <button class="t-btn" id="btn-undo" title="Annuler">↩ Annuler</button>
+        <button class="t-btn" id="btn-redo" title="Rétablir">↪ Rétablir</button>
+        <button class="t-btn" id="btn-crop" title="Recadrer">✂ Recadrer</button>
+      </div>
+      <div class="t-group t-group-actions">
+        <button class="t-btn t-btn-danger" id="btn-close">Fermer sans enregistrer</button>
+        <button class="t-btn t-btn-primary" id="btn-save">Enregistrer la capture</button>
+      </div>
+    </nav>
+
+    <div class="stage">
+      <div class="canvas-wrap">
+        <canvas id="canvas"></canvas>
+        <div class="cursor-hint" id="hint"></div>
+      </div>
+      <div class="stage-info" id="stage-info">Chargement de l'image…</div>
+    </div>
+
+    <footer class="editor-footer">
+      <div class="footer-left">
+        <span class="footer-note">Les floutages et masques appliqués ici sont définitifs sur l'image enregistrée.</span>
+      </div>
+      <div class="footer-right">
+        <span id="footer-status" class="footer-status">Prêt</span>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

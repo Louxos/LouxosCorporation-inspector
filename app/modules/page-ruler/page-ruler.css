@@ -1,0 +1,84 @@
+/* ==========================================================================
+   LouxosCorporation Extensions — Module Page Ruler (DA Premium Verre)
+   ========================================================================== */
+
+.ruler-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.ruler-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.ruler-info {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  box-shadow: var(--shadow-inner);
+}
+
+.ruler-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ruler-item .label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.ruler-item .value {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ruler-stage {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  backdrop-filter: blur(8px);
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+  transition: all 0.25s ease;
+}
+.ruler-stage:hover { border-color: var(--border-focus); }
+
+.ruler-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 40vh;
+  text-align: center;
+  color: var(--muted);
+}
+.ruler-empty .empty-icon { font-size: 56px; margin-bottom: 18px; opacity: 0.5; }
+.ruler-empty h3 { font-size: 19px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.ruler-empty p { font-size: 14px; color: var(--muted); }
+
+.ruler-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.5;
+}

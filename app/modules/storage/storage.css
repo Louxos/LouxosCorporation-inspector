@@ -1,0 +1,178 @@
+/* ==========================================================================
+   LouxosCorporation Extensions — Module Storage Manager (DA Premium Verre)
+   ========================================================================== */
+
+.storage-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.storage-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.storage-tab {
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-bottom: 2px solid transparent;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: all 0.25s ease;
+}
+.storage-tab:hover {
+  color: var(--primary);
+  background: var(--surface-hover);
+  border-color: var(--border-focus);
+}
+.storage-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+}
+
+.storage-search {
+  flex: 1;
+  min-width: 220px;
+  padding: 11px 16px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+  transition: all 0.25s ease;
+}
+.storage-search:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.storage-table-wrap {
+  max-height: 500px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-inner);
+}
+
+.storage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.storage-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.storage-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.storage-table tr:last-child td { border-bottom: none; }
+.storage-table tr:hover { background: var(--surface); }
+
+.storage-key {
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-all;
+  font-size: 13px;
+}
+
+.storage-value {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-all;
+  background: rgba(0,0,0,0.1);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  max-width: 300px;
+}
+
+.storage-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 45vh;
+  text-align: center;
+  color: var(--muted);
+}
+.storage-empty .empty-icon { font-size: 56px; margin-bottom: 18px; opacity: 0.5; }
+.storage-empty h3 { font-size: 19px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.storage-empty p { font-size: 14px; color: var(--muted); }
+
+.storage-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.storage-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.storage-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.storage-stat .stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.storage-stat .stat-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.storage-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.5;
+}

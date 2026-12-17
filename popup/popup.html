@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LouxosCorporation Extensions</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="popup-header">
+      <img src="../assets/icons/icon48.png" alt="Logo" class="logo" />
+      <div class="brand">
+        <div class="brand-name">LouxosCorporation Extensions</div>
+        <div class="brand-sub">Boîte à outils web</div>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <span id="status-badge" class="badge badge-off">LouxosLab : non connecté</span>
+    </div>
+
+    <nav class="module-grid">
+      <button class="mod-btn" data-module="snippets">
+        <span class="mod-icon">⚡</span>
+        <span class="mod-label">Snippets</span>
+      </button>
+      <button class="mod-btn" data-module="inspector">
+        <span class="mod-icon">🐞</span>
+        <span class="mod-label">Inspector</span>
+      </button>
+      <button class="mod-btn" data-module="element-inspector">
+        <span class="mod-icon">🔍</span>
+        <span class="mod-label">Element Insp.</span>
+      </button>
+      <button class="mod-btn" data-module="network">
+        <span class="mod-icon">🌐</span>
+        <span class="mod-label">Network</span>
+      </button>
+      <button class="mod-btn" data-module="storage">
+        <span class="mod-icon">💾</span>
+        <span class="mod-label">Storage</span>
+      </button>
+      <button class="mod-btn" data-module="design-extractor">
+        <span class="mod-icon">🎨</span>
+        <span class="mod-label">Design</span>
+      </button>
+      <button class="mod-btn" data-module="page-ruler">
+        <span class="mod-icon">📏</span>
+        <span class="mod-label">Ruler</span>
+      </button>
+      <button class="mod-btn" data-module="responsive-tester">
+        <span class="mod-icon">📱</span>
+        <span class="mod-label">Responsive</span>
+      </button>
+    </nav>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-open-app">Ouvrir l'interface complète</button>
+      <button class="btn" id="btn-settings">Paramètres</button>
+    </div>
+
+    <div id="popup-msg" class="msg"></div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

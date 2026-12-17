@@ -1,0 +1,106 @@
+/* ==========================================================================
+   LouxosCorporation Extensions — Module Element Inspector (DA Premium Verre)
+   ========================================================================== */
+
+.ei-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.ei-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-inner);
+}
+
+.ei-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+}
+
+.ei-dot.inactive { background: #94a3b8; box-shadow: none; }
+
+.ei-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ei-property-group {
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  box-shadow: var(--shadow-inner);
+}
+
+.ei-property-group h4 {
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ei-property-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ei-property-item {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 13px;
+}
+.ei-property-item:last-child { border-bottom: none; }
+
+.ei-property-item .ei-prop-key {
+  flex: 0 0 140px;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ei-property-item .ei-prop-value {
+  flex: 1;
+  color: var(--ink);
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  background: rgba(0,0,0,0.15);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.ei-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 45vh;
+  text-align: center;
+  color: var(--muted);
+}
+.ei-empty .ei-empty-icon { font-size: 56px; margin-bottom: 18px; opacity: 0.5; }
+.ei-empty h3 { font-size: 19px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.ei-empty p { font-size: 14px; color: var(--muted); }

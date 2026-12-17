@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paramètres — LouxosCorporation Inspector</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page-container">
+    <header class="page-header">
+      <img src="../assets/icons/icon48.png" alt="Logo" class="logo" />
+      <div>
+        <div class="page-title">Paramètres</div>
+        <div class="page-sub">LouxosCorporation Inspector &bull; v1.0.0 &bull; Local-first</div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="connexion">Connexion LouxosLab</button>
+      <button class="tab" data-tab="collecte">Collecte de données</button>
+      <button class="tab" data-tab="confidentialite">Confidentialit&eacute;</button>
+      <button class="tab" data-tab="stockage">Stockage &amp; synchronisation</button>
+      <button class="tab" data-tab="avance">Avanc&e9;</button>
+    </nav>
+
+    <div class="panels">
+      <!-- Connexion -->
+      <section class="tab-panel active" id="panel-connexion">
+        <h2>Connexion &agrave; LouxosLab</h2>
+        <p>L'extension r&eacute;utilise l'authentification de LouxosLab. Saisissez votre cl&eacute; API (elle commence par <code>llx_</code>). Elle reste stock&eacute;e localement sur votre poste, jamais dans le code source, et n'est jamais transmise &agrave; un tiers.</p>
+        <div class="field">
+          <label for="opt-api-key">Cl&eacute; API LouxosLab</label>
+          <input type="password" id="opt-api-key" placeholder="llx_…" />
+        </div>
+        <div class="field">
+          <label for="opt-firebase-token">Jeton Firebase (X-Louxos-User-Token)</label>
+          <input type="password" id="opt-firebase-token" placeholder="Jeton Firebase…" />
+          <p class="hint">Requis pour d&e9marrer/mettre en pause/arr&eater une session LouxosLab. &agrave; renouveler en cas d'expiration.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="opt-connect">V&e9rifier et enregistrer</button>
+          <button class="btn btn-secondary" id="opt-refresh-firebase">Renouveler le jeton Firebase</button>
+          <button class="btn" id="opt-disconnect">D&e9connecter</button>
+        </div>
+        <div id="opt-conn-msg" class="msg"></div>
+        <div id="opt-me" class="me-card hidden"></div>
+        <p class="hint">Sans cl&eacute; API, l'extension fonctionne en mode hors-ligne (captures, diagnostic, rapports locaux). L'envoi vers LouxosLab n'est disponible qu'apr&egrave;s connexion.</p>
+      </section>
+
+      <!-- Collecte -->
+      <section class="tab-panel" id="panel-collecte">
+        <h2>Collecte de donn&eacute;es</h2>
+        <p>Choisissez les informations collect&eacute;es pendant votre navigation. Toute collecte est locale par défaut.</p>
+        <div class="field">
+          <label><input type="checkbox" id="opt-console" /> Collecte Console JavaScript (logs, erreurs, promesses rejet&eacute;es)</label>
+          <p class="hint">Intercepte console.log/info/warn/error et les erreurs non intercept&eacute;es de la page.</p>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="opt-network" /> Collecte r&eacute;seau (ressources charg&e9;es)</label>
+          <p class="hint">URL, type, dur&e9;e, taille via l'API Performance publique (statut HTTP et m&eacute;thode non disponibles sans chrome.debugger).</p>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="opt-interactions" /> Historique des interactions</label>
+          <p class="hint">Clics, changements d'URL, d&e9filement (chronodat&e9;, aucun contenu de champ de saisie).</p>
+        </div>
+        <div class="field">
+          <label>Nombre max d'entr&eacute;es console conserv&&eacute;es</label>
+          <input type="number" id="opt-max-console" min="50" max="5000" value="500" />
+        </div>
+        <div class="field">
+          <label>Nombre max d'entr&eacute;es r&eacute;seau conserv&&eacute;es</label>
+          <input type="number" id="opt-max-network" min="50" max="5000" value="300" />
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="opt-save-collecte">Enregistrer les pr&eacute;f&eacute;rences</button>
+        </div>
+        <div id="opt-collecte-msg" class="msg"></div>
+      </section>
+
+      <!-- Confidentialité -->
+      <section class="tab-panel" id="panel-confidentialite">
+        <h2>Confidentialit&eacute;</h2>
+        <p>D&e9tection automatique des donn&eacute;es potentiellement sensibles (e-mails, t&eacute;l&e9phones, cl&eacute;s API, jetons Bearer, adresses IP&hellip;) dans la console, le r&eacute;seau et le DOM.</p>
+        <div class="field">
+          <label><input type="checkbox" id="opt-pii" /> Activer la d&e9tection des donn&eacute;es sensibles</label>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="opt-pii-blur" /> Floutage automatique des captures (exp&e9rimental)</label>
+          <p class="hint">Les motifs d&e9tect&eacute;s sont flout&eacute;s d&egrave;s la capture. R&e9visez toujours avant export.</p>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="opt-pii-review" /> Demander confirmation avant tout envoi &agrave; LouxosLab</label>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="opt-save-privacy">Enregistrer les pr&eacute;f&eacute;rences</button>
+        </div>
+        <div id="opt-privacy-msg" class="msg"></div>
+        <h3 style="margin-top:24px;">Motifs d&e9tect&eacute;s</h3>
+        <ul class="motifs">
+          <li>Adresses e-mail</li>
+          <li>Num&eacute;ros de t&eacute;l&e9phone</li>
+          <li>Cl&eacute;s API et jetons (llx_, sk_*, ghp_, Bearer&hellip;)</li>
+          <li>Identifiants type num&eacute;ro de s&e9curit&e9 sociale</li>
+          <li>Adresses IP (niveau faible)</li>
+        </ul>
+        <p class="hint">Les masquages appliqu&eacute;s aux exports (PNG, HTML, JSON) sont irr&e9versibles sur les fichiers export&eacute;s.</p>
+      </section>
+
+      <!-- Stockage & synchronisation -->
+      <section class="tab-panel" id="panel-stockage">
+        <h2>Stockage &amp; synchronisation</h2>
+        <p>Les rapports, sessions et captures sont conserv&eacute;s en local (IndexedDB) jusqu'&agrave; envoi explicite vers LouxosLab.</p>
+        <div class="field">
+          <label>File d'attente de synchronisation</label>
+          <div id="opt-queue" class="queue">Chargement&hellip;</div>
+          <p class="hint">Chaque op&eacute;ration en attente peut &ecirctre r&e9essay&eacutee ou supprim&eacutee individuellement. Seules les op&eacute;rations express&e9ment soumises par l'utilisateur sont reprises.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="opt-queue-retry">R&e9essayer la synchronisation</button>
+          <button class="btn" id="opt-export-data">Exporter toutes les donn&eacute;es locales (JSON)</button>
+        </div>
+        <div id="opt-stockage-msg" class="msg"></div>
+        <h3 style="margin-top:24px;">Suppression des donn&eacute;es</h3>
+        <p class="hint">La suppression r&e9ellement efface les donn&eacute;es locales concern&eacute;es (aucune copie n'est conserv&eacute;e).</p>
+        <div class="actions">
+          <button class="btn btn-danger" id="opt-clear-all">Tout supprimer (sessions, captures, rapports)</button>
+        </div>
+        <div id="opt-clear-msg" class="msg"></div>
+      </section>
+
+      <!-- Avancé -->
+      <section class="tab-panel" id="panel-avance">
+        <h2>Avanc&e9;</h2>
+        <div class="field">
+          <label>Raccourcis clavier</label>
+          <p class="hint">Non configurables par l'interface dans cette version. Ouvrez la popup pour d&e9marrer une session ou une capture rapide.</p>
+        </div>
+        <div class="field">
+          <label>Mode d'installation</label>
+          <p class="hint">Chargement d'extension non empaquet&eacute;e depuis <code>chrome://extensions</code> (dossier contenant <code>manifest.json</code>).</p>
+        </div>
+        <div class="field">
+          <label>Version</label>
+          <p class="hint">1.0.0 — compatible Google Chrome et, dans la mesure du possible, Microsoft Edge (Manifest V3).</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="opt-open-popup">Ouvrir la popup de l'extension</button>
+        </div>
+        <div id="opt-avance-msg" class="msg"></div>
+      </section>
+    </div>
+
+    <footer class="page-footer">
+      <span>LouxosCorporation Inspector &bull; Gratuit &bull; Aucun abonnement &bull; Aucune donn&eacute;e envoy&eacute;e sans votre accord</span>
+    </footer>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
