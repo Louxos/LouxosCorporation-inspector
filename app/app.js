@@ -74,6 +74,124 @@ function toast(message, { type = "info", duration = 4000 } = {}) {
   }, duration);
 }
 
+/* ---------- Spinner de chargement ---------- */
+
+let spinnerEl = null;
+let isLoading = false;
+
+function ensureSpinner() {
+  if (spinnerEl) return spinnerEl;
+  spinnerEl = document.createElement("div");
+  spinnerEl.id = "app-spinner";
+  spinnerEl.className = "spinner";
+  spinnerEl.innerHTML = `
+    <div class="spinner-overlay"></div>
+    <div class="spinner-card">
+      <div class="spinner-dots">
+        <div class="spinner-dot"></div>
+        <div class="spinner-dot"></div>
+        <div class="spinner-dot"></div>
+      </div>
+      <div class="spinner-text" id="spinner-text">Chargement…</div>
+    </div>
+  `;
+  document.body.appendChild(spinnerEl);
+  return spinnerEl;
+}
+
+function showSpinner(text) {
+  isLoading = true;
+  const el = ensureSpinner();
+  const t = el.querySelector("#spinner-text");
+  if (t) t.textContent = text || "Chargement…";
+  el.style.display = "flex";
+}
+
+function hideSpinner() {
+  isLoading = false;
+  if (spinnerEl) spinnerEl.style.display = "none";
+}
+
+/* ---------- Dialogue / message modale ---------- */
+
+let dialogEl = null;
+
+function ensureDialog() {
+  if (dialogEl) return dialogEl;
+  dialogEl = document.createElement("div");
+  dialogEl.id = "app-dialog";
+  dialogEl.className = "dialog";
+  dialogEl.innerHTML = `
+    <div class="dialog-overlay"></div>
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <div class="dialog-title" id="dialog-title">Information</div>
+        <button class="dialog-close" id="dialog-close">✕</button>
+      </div>
+      <div class="dialog-body" id="dialog-body"></div>
+      <div class="dialog-actions" id="dialog-actions"></div>
+    </div>
+  `;
+  document.body.appendChild(dialogEl);
+  document.getElementById("dialog-close").addEventListener("click", hideDialog);
+  dialogEl.querySelector(".dialog-overlay").addEventListener("click", hideDialog);
+  return dialogEl;
+}
+
+function showDialog({ title = "Information", body = "", actions = null, onClose } = {}) {
+  const el = ensureDialog();
+  const titleEl = el.querySelector("#dialog-title");
+  const bodyEl = el.querySelector("#dialog-body");
+  const actionsEl = el.querySelector("#dialog-actions");
+  if (titleEl) titleEl.textContent = title;
+  if (bodyEl) bodyEl.innerHTML = body;
+  actionsEl.innerHTML = "";
+  if (actions) {
+    actions.forEach((a) => {
+      const b = document.createElement("button");
+      b.className = `btn ${a.primary ? "btn-primary" : "btn-secondary"}`;
+      b.textContent = a.label;
+      b.addEventListener("click", () => {
+        if (a.onClick) a.onClick();
+        hideDialog();
+      });
+      actionsEl.appendChild(b);
+    });
+    actionsEl.style.display = "flex";
+  } else {
+    actionsEl.style.display = "none";
+  }
+  el.style.display = "flex";
+  // Bouton OK par défaut si aucune action définie
+  if (!actions) {
+    const ok = document.createElement("button");
+    ok.className = "btn btn-primary";
+    ok.textContent = "OK";
+    ok.addEventListener("click", () => hideDialog());
+    actionsEl.appendChild(ok);
+    actionsEl.style.display = "flex";
+  }
+  dialogEl._onClose = onClose;
+}
+
+function hideDialog() {
+  if (dialogEl) dialogEl.style.display = "none";
+  if (typeof dialogEl._onClose === "function") {
+    const cb = dialogEl._onClose;
+    dialogEl._onClose = null;
+    cb();
+  }
+}
+
+/* ---------- Retour à l'état de base ---------- */
+
+function resetToBaseState() {
+  hideSpinner();
+  hideDialog();
+  // Vide le contenu pour revenir à une page propre
+  clearContent();
+}
+
 /* ---------- Routage / vues ---------- */
 
 function createModuleView() {
@@ -91,6 +209,9 @@ function clearContent() {
 
 async function loadModule(moduleId) {
   currentModule = moduleId;
+
+  // Spinner pendant le chargement
+  showSpinner("Chargement du module…");
 
   // Mise à jour de la navigation
   navItems.forEach((item) => {
@@ -171,8 +292,11 @@ async function loadModule(moduleId) {
         <div class="empty-icon">⚠️</div>
         <h3>Erreur de chargement</h3>
         <p>${escapeHtml(err.message || String(err))}</p>
+        <button class="btn btn-primary" onclick="app.resetToBaseState()">Réinitialiser</button>
       </div>`;
     toast("Impossible de charger le module : " + (err.message || String(err)), { type: "error" });
+  } finally {
+    hideSpinner();
   }
 }
 
@@ -570,6 +694,11 @@ window.app = {
   settings,
   saveSettings,
   escapeHtml,
+  showDialog,
+  hideDialog,
+  showSpinner,
+  hideSpinner,
+  resetToBaseState,
 };
 
 /* ---------- Utils ---------- */
