@@ -28,7 +28,7 @@ let meCache = null;
 
 async function readQueue() {
   const data = await chrome.storage.local.get([STORAGE_KEYS.QUEUE]);
-  return Array.isArray(data.QUEUE) ? data.QUEUE : [];
+  return Array.isArray(data[STORAGE_KEYS.QUEUE]) ? data[STORAGE_KEYS.QUEUE] : [];
 }
 
 async function writeQueue(queue) {
@@ -106,10 +106,10 @@ const handlers = {
       STORAGE_KEYS.FIREBASE_TOKEN,
       STORAGE_KEYS.ME,
     ]);
-    const me = data.ME || meCache || null;
+    const me = data[STORAGE_KEYS.ME] || meCache || null;
     return {
-      authenticated: !!data.API_KEY,
-      firebaseToken: !!data.FIREBASE_TOKEN,
+      authenticated: !!data[STORAGE_KEYS.API_KEY],
+      firebaseToken: !!data[STORAGE_KEYS.FIREBASE_TOKEN],
       me,
       queueLength: (await readQueue()).length,
     };
@@ -268,11 +268,12 @@ const handlers = {
 
   async "settings:get"() {
     const data = await chrome.storage.local.get([STORAGE_KEYS.SETTINGS]);
-    return { ok: true, settings: data.SETTINGS || defaultSettings };
+    return { ok: true, settings: data[STORAGE_KEYS.SETTINGS] || defaultSettings };
   },
 
   async "settings:set"({ settings }) {
-    const merged = { ...defaultSettings, ...settings };
+    const existing = (await chrome.storage.local.get([STORAGE_KEYS.SETTINGS]))[STORAGE_KEYS.SETTINGS] || {};
+    const merged = { ...defaultSettings, ...existing, ...settings };
     await chrome.storage.local.set({ [STORAGE_KEYS.SETTINGS]: merged });
     return { ok: true, settings: merged };
   },
@@ -403,7 +404,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   Promise.resolve()
-    .then(() => handler(payload || {}))
+    .then(() => handler(message))
     .then((result) => sendResponse(result))
     .catch((err) => {
       sendResponse({ ok: false, error: err.message || String(err) });
@@ -415,8 +416,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 void (async () => {
   try {
     const data = await chrome.storage.local.get([STORAGE_KEYS.API_KEY, STORAGE_KEYS.ME]);
-    if (data.API_KEY && data.ME) {
-      meCache = data.ME;
+    if (data[STORAGE_KEYS.API_KEY] && data[STORAGE_KEYS.ME]) {
+      meCache = data[STORAGE_KEYS.ME];
       await processQueue();
     }
   } catch (_) {

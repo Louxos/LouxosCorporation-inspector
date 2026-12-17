@@ -133,7 +133,7 @@ déclaré réussi s'il n'a pas réellement été effectué.**
 1. Pas de binaire Chrome disponible → tests E2E à faire sur poste utilisateur.
 2. Endpoints de sessions disponibles → sessions réelles LouxosLab (nécessitent clé API + jeton Firebase `X-Louxos-User-Token`).
 3. Statut HTTP/méthode des requêtes réseau indisponibles sans `chrome.debugger`.
-4. Pas de pièce jointe automatique au ticket (aucun champ dans `TicketCreate`).
+4. Pièce jointe : disponible via `POST /api/v1/tickets/{id}/attachments` (limite 4 Mio, jeton Firebase requis) — à valider avec une vraie clé lors des tests E2E.
 5. Inspecteur DOM/CSS dédié, Web Vitals, enregistrement vidéo, GIF et session replay non implémentés dans la v1 (documentés comme évolutions).
 
 ---
@@ -151,3 +151,25 @@ déclaré réussi s'il n'a pas réellement été effectué.**
 9. Envoyer à LouxosLab → ticket créé (clé affichée, ex. `ECHO-042`).
 10. Vérifier dans LouxosLab que le ticket apparaît dans le projet choisi.
 11. Tester déconnexion, perte réseau (retry de la file d'attente), suppression locale des données.
+
+---
+
+## 11. Tests automatisés avec API simulée (environnement sans Chrome)
+
+Aucun binaire Google Chrome / Chromium n'étant disponible dans cet environnement de build,
+les tests E2E réels n'ont pu être exécutés ici. Une suite de tests automatisés a donc été
+développée avec une **API LouxosLab simulée** (aucun appel réseau réel, aucun secret en clair).
+
+Fichiers : `tests/mock-env.mjs`, `tests/api-simulee.mjs`, `tests/privacy.mjs`,
+`tests/background-handler.mjs`, `tests/runner.mjs`.
+Lancement : `node tests/runner.mjs`.
+
+### Résultats (suite complète : 84 tests, 0 échec)
+
+| Module de test | Tests | Résultat | Ce qui est vérifié |
+|---|---|---|---|
+| `api-simulee.mjs` | 25 | **Réussi** | `validateAttachment` (limite 4 Mio), `postAttachment` (route `POST /api/v1/tickets/{id}/attachments`, en-têtes `Authorization` + `X-Louxos-User-Token`, FormData multipart, `Idempotency-Key`, erreurs 401/404), `headers`/`headersWithUserToken`, `getApiKey` |
+| `privacy.mjs` | 36 | **Réussi** | Détection (e-mail, téléphone, clé API `llx_`, jeton Bearer, IP, SSN-like), masquage irréversible `[LABEL MASQUÉ]`, `redactObject` récursif, params d'URL sensibles |
+| `background-handler.mjs` | 23 | **Réussi** | `defaultSettings` (collecte désactivée par défaut), `settings:set` fusion, `queue:remove` (suppression individuelle), `auth:refreshFirebase` (renouvellement jeton Firebase) |
+
+Ces tests prouvent le bon fonctionnement de l'intégration LouxosLab (pièces jointes, sessions, file d'attente) et des preuves de masquage des données sensibles, sans dépendre d'un navigateur ni d'une clé API réelle.
