@@ -1,0 +1,147 @@
+/* LouxosCorporation Extensions — Module Element Inspector */
+
+.ei-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ei-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12.5px;
+  margin-bottom: 16px;
+}
+
+.ei-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.ei-dot.inactive { background: #9ca3af; }
+
+.ei-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ei-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ei-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ei-property {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+
+.ei-property .prop-name {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ei-property .prop-value {
+  color: var(--ink);
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+
+.ei-prop-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  margin-left: 8px;
+}
+.ei-prop-btn:hover { opacity: 0.9; }
+
+.ei-selected-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.ei-selected-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ei-selected-tag {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--surface-hover);
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--primary);
+}
+
+.empty-ei {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-ei .empty-icon { font-size: 48px; margin-bottom: 16px; }
+
+.ei-dom-tree {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 10px;
+  font-size: 12px;
+}
+
+.ei-dom-node {
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+.ei-dom-node:hover { background: var(--surface-hover); color: var(--primary); }
+.ei-dom-node.active { background: var(--primary); color: #fff; }

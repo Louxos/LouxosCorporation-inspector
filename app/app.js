@@ -330,13 +330,94 @@ async function loadSnippets() {
   }
 }
 
-async function loadInspector() { await loadPlaceholder("Inspector & Bug Reporter", "🐞"); }
-async function loadElementInspector() { await loadPlaceholder("Element Inspector", "🔍"); }
-async function loadNetwork() { await loadPlaceholder("Network Monitor", "🌐"); }
-async function loadStorage() { await loadPlaceholder("Storage Manager", "💾"); }
-async function loadDesignExtractor() { await loadPlaceholder("Design Extractor", "🎨"); }
-async function loadPageRuler() { await loadPlaceholder("Page Ruler", "📏"); }
-async function loadResponsiveTester() { await loadPlaceholder("Responsive Tester", "📱"); }
+async function loadInspector() {
+  const view = createModuleView();
+  const body = view.querySelector(".module-body");
+  body.innerHTML = `<div class="empty-state"><div class="empty-icon">🐞</div><h3>Chargement du module Inspector…</h3></div>`;
+  contentEl.appendChild(view);
+  try {
+    const { InspectorModule } = await import("./modules/inspector/inspector.js");
+    await InspectorModule.init(body, contentEl);
+  } catch (err) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Module indisponible</h3><p>${escapeHtml(err.message || String(err))}</p></div>`;
+  }
+}
+
+async function loadElementInspector() {
+  const view = createModuleView();
+  const body = view.querySelector(".module-body");
+  body.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Chargement du module Element Inspector…</h3></div>`;
+  contentEl.appendChild(view);
+  try {
+    const { ElementInspectorModule } = await import("./modules/element-inspector/element-inspector.js");
+    await ElementInspectorModule.init(body, contentEl);
+  } catch (err) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Module indisponible</h3><p>${escapeHtml(err.message || String(err))}</p></div>`;
+  }
+}
+async function loadNetwork() {
+  const view = createModuleView();
+  const body = view.querySelector(".module-body");
+  body.innerHTML = `<div class="empty-state"><div class="empty-icon">🌐</div><h3>Chargement du module Network Monitor…</h3></div>`;
+  contentEl.appendChild(view);
+  try {
+    const { NetworkModule } = await import("./modules/network/network.js");
+    await NetworkModule.init(body, contentEl);
+  } catch (err) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Module indisponible</h3><p>${escapeHtml(err.message || String(err))}</p></div>`;
+  }
+}
+async function loadStorage() {
+  const view = createModuleView();
+  const body = view.querySelector(".module-body");
+  body.innerHTML = `<div class="empty-state"><div class="empty-icon">💾</div><h3>Chargement du module Storage Manager…</h3></div>`;
+  contentEl.appendChild(view);
+  try {
+    const { StorageModule } = await import("./modules/storage/storage.js");
+    await StorageModule.init(body, contentEl);
+  } catch (err) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Module indisponible</h3><p>${escapeHtml(err.message || String(err))}</p></div>`;
+  }
+}
+
+async function loadDesignExtractor() {
+  const view = createModuleView();
+  const body = view.querySelector(".module-body");
+  body.innerHTML = `<div class="empty-state"><div class="empty-icon">🎨</div><h3>Chargement du module Design Extractor…</h3></div>`;
+  contentEl.appendChild(view);
+  try {
+    const { DesignExtractorModule } = await import("./modules/design-extractor/design-extractor.js");
+    await DesignExtractorModule.init(body, contentEl);
+  } catch (err) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Module indisponible</h3><p>${escapeHtml(err.message || String(err))}</p></div>`;
+  }
+}
+
+async function loadPageRuler() {
+  const view = createModuleView();
+  const body = view.querySelector(".module-body");
+  body.innerHTML = `<div class="empty-state"><div class="empty-icon">📏</div><h3>Chargement du module Page Ruler…</h3></div>`;
+  contentEl.appendChild(view);
+  try {
+    const { PageRulerModule } = await import("./modules/page-ruler/page-ruler.js");
+    await PageRulerModule.init(body, contentEl);
+  } catch (err) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Module indisponible</h3><p>${escapeHtml(err.message || String(err))}</p></div>`;
+  }
+}
+
+async function loadResponsiveTester() {
+  const view = createModuleView();
+  const body = view.querySelector(".module-body");
+  body.innerHTML = `<div class="empty-state"><div class="empty-icon">📱</div><h3>Chargement du module Responsive Tester…</h3></div>`;
+  contentEl.appendChild(view);
+  try {
+    const { ResponsiveTesterModule } = await import("./modules/responsive-tester/responsive-tester.js");
+    await ResponsiveTesterModule.init(body, contentEl);
+  } catch (err) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Module indisponible</h3><p>${escapeHtml(err.message || String(err))}</p></div>`;
+  }
+}
 
 async function loadPlaceholder(title, icon) {
   const view = createModuleView();

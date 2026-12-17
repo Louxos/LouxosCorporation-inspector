@@ -16,6 +16,7 @@
 
 import { redactText } from "../privacy/privacy.js";
 import "./snippet-trigger.js";
+import "./element-inspector.js";
 
 const CONFIG_KEYS = [
   "collectConsole",
@@ -364,3 +365,45 @@ init();
 
 // Flush périodique même si aucun nouvel événement (garder le cycle vivant)
 setInterval(flush, FLUSH_INTERVAL);
+
+// Répondre aux requêtes des modules de l'interface (storage, élément inspecté)
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "storage:get") {
+    const data = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        data[key] = localStorage.getItem(key);
+      }
+    } catch (_) {}
+    try {
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const key = sessionStorage.key(i);
+        data["[session] " + key] = sessionStorage.getItem(key);
+      }
+    } catch (_) {}
+    sendResponse({ ok: true, storage: data, url: location.href });
+    return true;
+  }
+  if (message.type === "ei:get") {
+    chrome.storage.local.get(["ei_selected_element"]).then((d) => {
+      sendResponse({ ok: true, element: d.ei_selected_element || null });
+    });
+    return true;
+  }
+  if (message.type === "design:get") {
+    const colors = new Set();
+    const fonts = new Set();
+    try {
+      document.querySelectorAll("*").forEach((el) => {
+        const cs = window.getComputedStyle(el);
+        if (cs.color) colors.add(cs.color);
+        if (cs.backgroundColor && cs.backgroundColor !== "transparent") colors.add(cs.backgroundColor);
+        if (cs.fontFamily) fonts.add(cs.fontFamily);
+      });
+    } catch (_) {}
+    sendResponse({ ok: true, colors: Array.from(colors).slice(0, 200), fonts: Array.from(fonts).slice(0, 100), url: location.href });
+    return true;
+  }
+  return false;
+});
