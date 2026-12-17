@@ -14,9 +14,9 @@
  * session en cours si une session est active.
  */
 
-import { redactText } from "../privacy/privacy.js";
-import "./snippet-trigger.js";
-import "./element-inspector.js";
+const { redactText } = await import(chrome.runtime.getURL("privacy/privacy.js"));
+await import(chrome.runtime.getURL("content/snippet-trigger.js"));
+await import(chrome.runtime.getURL("content/element-inspector.js"));
 
 const CONFIG_KEYS = [
   "collectConsole",

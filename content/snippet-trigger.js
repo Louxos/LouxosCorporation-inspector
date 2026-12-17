@@ -6,7 +6,7 @@
  * permettant de choisir et d'insérer un snippet.
  */
 
-import { Snippets } from "../storage/db.js";
+const { Snippets } = await import(chrome.runtime.getURL("storage/db.js"));
 
 const DEFAULT_TRIGGER = "//";
 
