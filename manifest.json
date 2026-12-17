@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "LouxosCorporation Inspector",
+  "name": "LouxosCorporation Extensions",
   "version": "1.0.0",
-  "description": "Outil professionnel de diagnostic, d'inspection, d'enregistrement et d'analyse technique des applications web. Intégration à LouxosLab (projets, tickets, sessions). Local-first, gratuit, sans abonnement.",
+  "description": "Boîte à outils polyvalente pour le développement et le diagnostic web. 8 modules dans une interface unique : Snippets, Inspector & Bug Reporter, Element Inspector, Network Monitor, Storage Manager, Design Extractor, Page Ruler, Responsive Tester. Intégration facultative à LouxosLab. Local-first, gratuit, sans abonnement.",
   "author": "LouxosCorporation",
   "homepage_url": "https://louxos-lab.netlify.app",
 
@@ -25,7 +25,7 @@
       "48": "assets/icons/icon48.png",
       "128": "assets/icons/icon128.png"
     },
-    "default_title": "LouxosCorporation Inspector"
+    "default_title": "LouxosCorporation Extensions"
   },
 
   "background": {
@@ -50,7 +50,23 @@
 
   "web_accessible_resources": [
     {
-      "resources": ["editor/editor.html", "editor/editor.css", "editor/editor.js", "assets/icons/icon128.png"],
+      "resources": [
+        "app/app.html",
+        "app/app.css",
+        "app/app.js",
+        "app/modules/**/*.html",
+        "app/modules/**/*.css",
+        "app/modules/**/*.js",
+        "app/common/**/*.css",
+        "app/common/**/*.js",
+        "editor/editor.html",
+        "editor/editor.css",
+        "editor/editor.js",
+        "onboarding/onboarding.html",
+        "onboarding/onboarding.css",
+        "onboarding/onboarding.js",
+        "assets/icons/icon128.png"
+      ],
       "matches": ["<all_urls>"]
     }
   ],

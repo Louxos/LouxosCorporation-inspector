@@ -4,8 +4,8 @@
  * restent sur la machine de l'utilisateur jusqu'à envoi explicite.
  */
 
-const DB_NAME = "LouxosCorporationInspector";
-const DB_VERSION = 1;
+const DB_NAME = "LouxosCorporationExtensions";
+const DB_VERSION = 2;
 
 const STORES = [
   "sessions",       // { id, startedAt, endedAt, status, projectId, siteId, url, title }
@@ -15,6 +15,8 @@ const STORES = [
   "networkEntries", // requêtes réseau collectées
   "reports",        // rapports préparés / exportés
   "settings",       // préférences locales (redondant avec chrome.storage pour les options)
+  "snippets",       // { id, name, trigger, content, description, category, folderId, variables, favorite, createdAt, updatedAt }
+  "folders",        // { id, name, parentId, color, createdAt }
 ];
 
 let dbPromise = null;
@@ -39,6 +41,15 @@ function openDb() {
           if (name === "reports") {
             store.createIndex("sessionId", "sessionId", { unique: false });
             store.createIndex("createdAt", "createdAt", { unique: false });
+          }
+          if (name === "snippets") {
+            store.createIndex("category", "category", { unique: false });
+            store.createIndex("folderId", "folderId", { unique: false });
+            store.createIndex("favorite", "favorite", { unique: false });
+            store.createIndex("updatedAt", "updatedAt", { unique: false });
+          }
+          if (name === "folders") {
+            store.createIndex("parentId", "parentId", { unique: false });
           }
         }
       }
@@ -307,5 +318,117 @@ export const Reports = {
 
   async delete(id) {
     return LocalDB.delete("reports", id);
+  },
+};
+
+/* ---------- Snippets ---------- */
+
+export const Snippets = {
+  async add(item) {
+    return LocalDB.add("snippets", {
+      id: crypto.randomUUID(),
+      name: item.name || "Snippet",
+      trigger: item.trigger || "",
+      content: item.content || "",
+      description: item.description || "",
+      category: item.category || "général",
+      folderId: item.folderId || null,
+      variables: item.variables || null,
+      favorite: item.favorite === true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+  },
+
+  async get(id) {
+    return LocalDB.get("snippets", id);
+  },
+
+  async put(item) {
+    return LocalDB.put("snippets", {
+      ...item,
+      updatedAt: new Date().toISOString(),
+    });
+  },
+
+  async delete(id) {
+    return LocalDB.delete("snippets", id);
+  },
+
+  async list({ category, folderId, favorite, search, limit = 100 } = {}) {
+    return LocalDB.query("snippets", {
+      index: "updatedAt",
+      order: "desc",
+      limit,
+      filter: (s) => {
+        if (category && s.category !== category) return false;
+        if (folderId !== undefined && s.folderId !== folderId) return false;
+        if (favorite !== undefined && s.favorite !== favorite) return false;
+        if (search) {
+          const q = search.toLowerCase();
+          return (
+            (s.name || "").toLowerCase().includes(q) ||
+            (s.content || "").toLowerCase().includes(q) ||
+            (s.description || "").toLowerCase().includes(q) ||
+            (s.trigger || "").toLowerCase().includes(q)
+          );
+        }
+        return true;
+      },
+    });
+  },
+
+  async listFavorites({ limit = 50 } = {}) {
+    return LocalDB.query("snippets", {
+      index: "favorite",
+      order: "desc",
+      limit,
+      filter: (s) => s.favorite === true,
+    });
+  },
+
+  async duplicate(id) {
+    const original = await LocalDB.get("snippets", id);
+    if (!original) return null;
+    const { id: _, ...copy } = original;
+    return this.add({
+      ...copy,
+      name: (original.name || "Snippet") + " (copie)",
+      favorite: false,
+    });
+  },
+};
+
+/* ---------- Folders ---------- */
+
+export const Folders = {
+  async add(item) {
+    return LocalDB.add("folders", {
+      id: crypto.randomUUID(),
+      name: item.name || "Dossier",
+      parentId: item.parentId || null,
+      color: item.color || "#4338ca",
+      createdAt: new Date().toISOString(),
+    });
+  },
+
+  async get(id) {
+    return LocalDB.get("folders", id);
+  },
+
+  async list({ parentId } = {}) {
+    return LocalDB.query("folders", {
+      index: "parentId",
+      order: "asc",
+      filter: parentId !== undefined ? (f) => f.parentId === parentId : undefined,
+    });
+  },
+
+  async listAll() {
+    return LocalDB.query("folders", { index: "parentId", order: "asc" });
+  },
+
+  async delete(id) {
+    return LocalDB.delete("folders", id);
   },
 };

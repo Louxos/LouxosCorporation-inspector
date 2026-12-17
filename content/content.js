@@ -15,6 +15,7 @@
  */
 
 import { redactText } from "../privacy/privacy.js";
+import "./snippet-trigger.js";
 
 const CONFIG_KEYS = [
   "collectConsole",
