@@ -9,6 +9,8 @@
  */
 
 import { LocalDB } from "../storage/db.js";
+import { SyncEngine } from "../../../background/sync.js";
+import { SyncModule } from "./modules/sync/sync.js";
 
 const APP_STORAGE_KEY = "lce_settings";
 const DEFAULT_SETTINGS = {
@@ -273,6 +275,9 @@ async function loadModule(moduleId) {
         break;
       case "responsive-tester":
         await loadResponsiveTester();
+        break;
+      case "sync":
+        await loadSync();
         break;
       case "settings":
         await loadSettingsView();
@@ -662,10 +667,17 @@ async function loadAbout() {
       </div>
       <p><strong>LouxosCorporation Extensions</strong> v1.0.0</p>
       <p style="color: var(--muted);">Boîte à outils de développement web — Local-first, gratuit, sans abonnement.</p>
-      <p style="margin-top: 16px;">Modules : Snippets, Inspector &amp; Bug Reporter, Element Inspector, Network Monitor, Storage Manager, Design Extractor, Page Ruler, Responsive Tester.</p>
+      <p style="margin-top: 16px;">Modules : Snippets, Inspector &amp; Bug Reporter, Element Inspector, Network Monitor, Storage Manager, Design Extractor, Page Ruler, Responsive Tester, Synchronisation.</p>
       <p style="margin-top: 16px;"><a href="https://louxos-lab.netlify.app" target="_blank" rel="noopener">Site LouxosLab</a></p>
     </div>
   `;
+  contentEl.appendChild(view);
+}
+
+async function loadSync() {
+  const view = createModuleView();
+  const body = view.querySelector(".module-body");
+  await SyncModule.init(body, contentEl);
   contentEl.appendChild(view);
 }
 
@@ -699,6 +711,7 @@ window.app = {
   showSpinner,
   hideSpinner,
   resetToBaseState,
+  getSyncState: () => SyncEngine.getState(),
 };
 
 /* ---------- Utils ---------- */
