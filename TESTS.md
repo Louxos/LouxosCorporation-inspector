@@ -173,3 +173,38 @@ Lancement : `node tests/runner.mjs`.
 | `background-handler.mjs` | 23 | **Réussi** | `defaultSettings` (collecte désactivée par défaut), `settings:set` fusion, `queue:remove` (suppression individuelle), `auth:refreshFirebase` (renouvellement jeton Firebase) |
 
 Ces tests prouvent le bon fonctionnement de l'intégration LouxosLab (pièces jointes, sessions, file d'attente) et des preuves de masquage des données sensibles, sans dépendre d'un navigateur ni d'une clé API réelle.
+
+---
+
+## 12. Moteur de synchronisation local (préparation, sans routes API serveur)
+
+Le module **Synchronisation** a été ajouté à l'extension (9ème module, entrée nav "Synchronisation"). Il prépare le côté extension à la synchronisation bidirectionnelle avec LouxosLab, **sans activer de fausse synchronisation** et **sans appel aux routes API tant qu'elles ne sont pas disponibles** côté serveur.
+
+### Fichiers créés
+
+| Fichier | Rôle |
+|---|---|
+| `storage/sync-store.js` | IndexedDB v3 : stores `syncOps` (file durable), `syncMeta` (métadonnées appareil/appairage), `syncTombstones` (suppressions à propager) |
+| `background/sync.js` | Moteur de sync local : états `pending`/`synced`/`conflict`/`error`, idempotence (`Idempotency-Key`), reprise hors-ligne, nouvelle tentative, aucun secret stocké |
+| `app/modules/sync/sync.js` + `sync.css` | UI d'appairage (code à usage unique), état connecté/révoqué, consentement diagnostic (désactivé par défaut), file d'opérations avec retry/suppression |
+
+### Ce qui est vérifié statiquement
+
+- `manifest.json` valide, `web_accessible_resources` couvre `app/modules/**/*` (inclut le module sync)
+- Syntaxe JS de tous les fichiers : **Réussi** (`node --check`)
+- Aucun secret (clé API, jeton Firebase, mot de passe) n'est stocké dans les stores de sync
+- Aucun bouton ne prétend synchroniser tant que les routes API LouxosLab ne sont pas disponibles
+- Le consentement diagnostic est `false` par défaut
+
+### Ce qui reste à faire (dépend de LouxosLab)
+
+Les routes API dédiées doivent être implémentées côté LouxosLab avant que la synchronisation ne soit opérationnelle :
+- Échange du code d'appairage à usage unique
+- Lecture/écriture de l'état synchronisable (révision/ETag)
+- Enregistrement/liste/révocation des installations
+- Endpoint Administration (inventaire global CEO/Admin)
+
+Dès que ces routes seront documentées dans OpenAPI, le moteur de sync local pourra y être branché sans modification de l'UI.
+
+---
+
