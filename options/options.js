@@ -20,6 +20,13 @@ function setMsg(el, text, kind) {
   el.style.display = text ? "block" : "none";
 }
 
+function escapeHtml(text) {
+  if (text == null) return "";
+  const div = document.createElement("div");
+  div.textContent = String(text);
+  return div.innerHTML;
+}
+
 /* ---------- Onglets ---------- */
 
 document.querySelectorAll(".tab").forEach((tab) => {
@@ -37,17 +44,22 @@ async function loadConnexion() {
   try {
     const res = await sendMessage({ type: "auth:getState" });
     const keyInput = document.getElementById("opt-api-key");
+    const firebaseInput = document.getElementById("opt-firebase-token");
     const meCard = document.getElementById("opt-me");
     const connMsg = document.getElementById("opt-conn-msg");
     if (res.ok && res.authenticated && res.me) {
       keyInput.value = "[clé configurée]";
       keyInput.type = "text";
-      renderMe(res.me);
+      firebaseInput.value = res.firebaseToken ? "[jeton configuré]" : "";
+      firebaseInput.type = res.firebaseToken ? "text" : "password";
+      renderMe(res.me, res.firebaseToken);
       meCard.classList.remove("hidden");
       setMsg(connMsg, "");
     } else {
       keyInput.value = "";
       keyInput.type = "password";
+      firebaseInput.value = "";
+      firebaseInput.type = "password";
       meCard.classList.add("hidden");
       setMsg(connMsg, "");
     }
@@ -56,7 +68,7 @@ async function loadConnexion() {
   }
 }
 
-function renderMe(me) {
+function renderMe(me, firebaseToken) {
   const card = document.getElementById("opt-me");
   const client = me.client || {};
   const perms = (me.permissions || []).join(", ") || "—";
@@ -66,6 +78,7 @@ function renderMe(me) {
     <div>ID client&nbsp;: ${client.id || "—"}</div>
     <div>Permissions&nbsp;: ${perms}</div>
     <div>Requ&ecirc;tes/min&nbsp;: ${limits.requestsPerMinute || "—"} &bull; Taille max de page&nbsp;: ${limits.maxPageSize || "—"}</div>
+    <div>Jeton Firebase&nbsp;: ${firebaseToken ? "configur&eacute;" : "non configur&eacute;"}</div>
   `;
 }
 
@@ -86,6 +99,26 @@ document.getElementById("opt-connect").addEventListener("click", async () => {
       loadConnexion();
     } else {
       setMsg(document.getElementById("opt-conn-msg"), res.error || "Échec de connexion.", "error");
+    }
+  } catch (err) {
+    setMsg(document.getElementById("opt-conn-msg"), err.message || "Erreur inconnue.", "error");
+  }
+});
+
+document.getElementById("opt-refresh-firebase").addEventListener("click", async () => {
+  const input = document.getElementById("opt-firebase-token");
+  const token = input.value.trim();
+  if (!token) {
+    setMsg(document.getElementById("opt-conn-msg"), "Saisissez un jeton Firebase valide.", "error");
+    return;
+  }
+  try {
+    const res = await sendMessage({ type: "auth:refreshFirebase", token });
+    if (res.ok) {
+      loadConnexion();
+      setMsg(document.getElementById("opt-conn-msg"), "Jeton Firebase renouvelé et vérifié.", "success");
+    } else {
+      setMsg(document.getElementById("opt-conn-msg"), res.error || "Échec du renouvellement.", "error");
     }
   } catch (err) {
     setMsg(document.getElementById("opt-conn-msg"), err.message || "Erreur inconnue.", "error");
@@ -164,7 +197,29 @@ async function loadStockage() {
   try {
     const res = await sendMessage({ type: "queue:list" });
     if (res.ok && res.queue && res.queue.length) {
-      queueEl.innerHTML = res.queue.map((op) => `<div>${op.type} &bull; ${new Date(op.createdAt).toLocaleString("fr-FR")}</div>`).join("");
+      queueEl.innerHTML = res.queue.map((op) => `
+        <div class="queue-item" style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-bottom:1px solid var(--border);">
+          <span style="font-size:12.5px;">${escapeHtml(op.type)} &bull; ${new Date(op.createdAt).toLocaleString("fr-FR")}</span>
+          <button class="btn btn-danger" style="padding:2px 8px; font-size:11px;" data-queue-id="${escapeHtml(op.id)}">Supprimer</button>
+        </div>
+      `).join("");
+      // Gestion des boutons de suppression individuelle
+      queueEl.querySelectorAll("[data-queue-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.queueId;
+          try {
+            const res = await sendMessage({ type: "queue:remove", queueId: id });
+            if (res.ok) {
+              await loadStockage();
+              setMsg(document.getElementById("opt-stockage-msg"), "Opération retirée de la file.", "success");
+            } else {
+              setMsg(document.getElementById("opt-stockage-msg"), res.error || "Erreur.", "error");
+            }
+          } catch (err) {
+            setMsg(document.getElementById("opt-stockage-msg"), err.message || "Erreur.", "error");
+          }
+        });
+      });
     } else {
       queueEl.textContent = "Aucune opération en attente.";
     }

@@ -33,8 +33,14 @@
           <label for="opt-api-key">Cl&eacute; API LouxosLab</label>
           <input type="password" id="opt-api-key" placeholder="llx_…" />
         </div>
+        <div class="field">
+          <label for="opt-firebase-token">Jeton Firebase (X-Louxos-User-Token)</label>
+          <input type="password" id="opt-firebase-token" placeholder="Jeton Firebase…" />
+          <p class="hint">Requis pour d&e9marrer/mettre en pause/arr&eater une session LouxosLab. &agrave; renouveler en cas d'expiration.</p>
+        </div>
         <div class="actions">
           <button class="btn btn-primary" id="opt-connect">V&e9rifier et enregistrer</button>
+          <button class="btn btn-secondary" id="opt-refresh-firebase">Renouveler le jeton Firebase</button>
           <button class="btn" id="opt-disconnect">D&e9connecter</button>
         </div>
         <div id="opt-conn-msg" class="msg"></div>
@@ -108,6 +114,7 @@
         <div class="field">
           <label>File d'attente de synchronisation</label>
           <div id="opt-queue" class="queue">Chargement&hellip;</div>
+          <p class="hint">Chaque op&eacute;ration en attente peut &ecirctre r&e9essay&eacutee ou supprim&eacutee individuellement. Seules les op&eacute;rations express&e9ment soumises par l'utilisateur sont reprises.</p>
         </div>
         <div class="actions">
           <button class="btn btn-primary" id="opt-queue-retry">R&e9essayer la synchronisation</button>

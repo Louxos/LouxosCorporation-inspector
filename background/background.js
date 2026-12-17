@@ -120,6 +120,21 @@ const handlers = {
     return { ok: true };
   },
 
+  async "auth:refreshFirebase"({ token }) {
+    if (!token || !String(token).trim()) {
+      return { ok: false, error: "Jeton Firebase requis." };
+    }
+    await api.setFirebaseToken(String(token).trim());
+    // Vérifier que le jeton est valide en lisant la session courante
+    try {
+      await api.getCurrentSession();
+      return { ok: true };
+    } catch (err) {
+      // Le jeton peut être invalide : on le garde mais on signale l'erreur
+      return { ok: false, error: err.message || "Jeton Firebase rejeté par LouxosLab." };
+    }
+  },
+
   async "auth:logout"() {
     await chrome.storage.local.remove([
       STORAGE_KEYS.API_KEY,
@@ -206,6 +221,31 @@ const handlers = {
     }
   },
 
+  async "api:postAttachment"({ ticketId, file, idempotencyKey }) {
+    try {
+      const key = idempotencyKey || crypto.randomUUID();
+      const result = await api.postAttachment(ticketId, file, { idempotencyKey: key });
+      return { ok: true, ...result };
+    } catch (err) {
+      const key = idempotencyKey || crypto.randomUUID();
+      await queueOp({
+        id: key,
+        type: "postAttachment",
+        payload: { ticketId, fileName: file.name, fileSize: file.size },
+        idempotencyKey: key,
+        createdAt: Date.now(),
+      });
+      return {
+        ok: false,
+        error: err.message,
+        code: err.code,
+        requestId: err.requestId,
+        queued: true,
+        queueId: key,
+      };
+    }
+  },
+
   async "queue:process"() {
     const remaining = await processQueue();
     return { ok: true, remaining: remaining.length };
@@ -214,6 +254,16 @@ const handlers = {
   async "queue:list"() {
     const queue = await readQueue();
     return { ok: true, queue };
+  },
+
+  async "queue:remove"({ queueId }) {
+    const queue = await readQueue();
+    const filtered = queue.filter((op) => op.id !== queueId);
+    if (filtered.length === queue.length) {
+      return { ok: false, error: "Opération introuvable." };
+    }
+    await writeQueue(filtered);
+    return { ok: true, remaining: filtered.length };
   },
 
   async "settings:get"() {
@@ -336,9 +386,9 @@ const handlers = {
 };
 
 const defaultSettings = {
-  collectConsole: true,
-  collectNetwork: true,
-  collectInteractions: true,
+  collectConsole: false,
+  collectNetwork: false,
+  collectInteractions: false,
   detectPii: true,
   autoBlurPii: false,
   maxConsoleEntries: 500,

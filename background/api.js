@@ -157,6 +157,79 @@ export class LouxosLabApi {
     });
   }
 
+  /**
+   * Vérifie qu'un fichier respecte la limite de 4 Mio avant envoi.
+   */
+  validateAttachment(file) {
+    const MAX_SIZE = 4 * 1024 * 1024; // 4 Mio
+    if (!file || !(file instanceof File || file instanceof Blob)) {
+      throw new LouxosLabError("Fichier invalide.", { code: "invalid_file" });
+    }
+    if (file.size > MAX_SIZE) {
+      throw new LouxosLabError(
+        `Fichier trop lourd (${Math.round(file.size / 1024 / 1024)} Mio). Limite : 4 Mio.`,
+        { code: "file_too_large", maxSize: MAX_SIZE }
+      );
+    }
+    return true;
+  }
+
+  /**
+   * Joigne une pièce jointe à un ticket existant.
+   * Route : POST /api/v1/tickets/{id}/attachments (tickets.update, jeton Firebase, Idempotency-Key).
+   * {id} est l'identifiant Firestore du ticket, pas sa clé lisible.
+   */
+  async postAttachment(ticketId, file, { idempotencyKey } = {}) {
+    this.validateAttachment(file);
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const url = `${this.baseUrl}/api/v1/tickets/${encodeURIComponent(ticketId)}/attachments`;
+    const h = await this.headersWithUserToken();
+    if (idempotencyKey) h["Idempotency-Key"] = String(idempotencyKey);
+    // Ne pas définir Content-Type : le navigateur met la boundary multipart automatiquement pour FormData.
+    delete h["Content-Type"];
+
+    let response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: h,
+        body: formData,
+      });
+    } catch (err) {
+      throw new LouxosLabError("Impossible de joindre l'API LouxosLab (réseau).", {
+        url,
+        status: 0,
+      });
+    }
+
+    let payload = null;
+    const ct = response.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      try {
+        payload = await response.json();
+      } catch (_) {
+        payload = null;
+      }
+    }
+
+    if (!response.ok) {
+      const code = (payload && payload.error && payload.error.code) || "http_error";
+      const message =
+        (payload && payload.error && payload.error.message) ||
+        `Erreur HTTP ${response.status}`;
+      throw new LouxosLabError(message, {
+        requestId: payload && payload.requestId ? payload.requestId : null,
+        code,
+        status: response.status,
+        url,
+      });
+    }
+    return payload;
+  }
+
   async listTasks({ limit = 20 } = {}) {
     const qs = new URLSearchParams({ limit: String(Math.min(Math.max(limit, 1), 50)) });
     return this._request(`/api/v1/tasks?${qs}`, { method: "GET" });
