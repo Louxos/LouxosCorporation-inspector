@@ -1,52 +1,75 @@
-/* LouxosCorporation Extensions — Module Responsive Tester */
+/* ==========================================================================
+   LouxosCorporation Extensions — Module Responsive Tester (DA Premium Verre)
+   ========================================================================== */
 
 .responsive-toolbar {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 .responsive-search {
   flex: 1;
-  min-width: 160px;
-  padding: 7px 12px;
-  font-size: 13px;
+  min-width: 180px;
+  padding: 11px 16px;
+  font-size: 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
+  backdrop-filter: blur(8px);
+  transition: all 0.25s ease;
+}
+.responsive-search:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
 }
 
 .responsive-presets {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .responsive-preset {
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  backdrop-filter: blur(8px);
   color: var(--ink);
   cursor: pointer;
+  transition: all 0.25s ease;
 }
-.responsive-preset:hover { border-color: var(--primary); background: var(--surface-hover); }
+.responsive-preset:hover {
+  border-color: var(--border-focus);
+  background: var(--surface);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.responsive-preset.active {
+  background: var(--primary-glow);
+  color: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
 
 .responsive-stage {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: #000;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  max-height: 500px;
+  max-height: 520px;
+  box-shadow: var(--shadow);
 }
 
 .responsive-frame {
@@ -58,11 +81,11 @@
 
 .responsive-controls {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  right: 8px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   justify-content: space-between;
   pointer-events: none;
 }
@@ -71,21 +94,23 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  backdrop-filter: blur(16px);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.responsive-control select, .responsive-control input {
   font-size: 12px;
-  font-weight: 600;
+  padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  color: var(--ink);
-}
-.responsive-control select, .responsive-control input {
-  font-size: 11.5px;
-  padding: 2px 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: #fff;
   color: var(--ink);
 }
 
@@ -98,10 +123,12 @@
   text-align: center;
   color: var(--muted);
 }
-.responsive-empty .empty-icon { font-size: 48px; margin-bottom: 16px; }
+.responsive-empty .empty-icon { font-size: 56px; margin-bottom: 18px; opacity: 0.5; }
+.responsive-empty h3 { font-size: 19px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.responsive-empty p { font-size: 14px; color: var(--muted); }
 
 .responsive-note {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
   margin-top: 10px;
   line-height: 1.5;
@@ -110,12 +137,14 @@
 .responsive-dim-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background: var(--primary);
-  color: #fff;
-  border-radius: 20px;
-  font-size: 12.5px;
-  font-weight: 700;
-  margin-bottom: 10px;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--primary-glow);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  box-shadow: 0 0 16px var(--primary-glow);
 }
