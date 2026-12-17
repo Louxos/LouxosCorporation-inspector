@@ -373,3 +373,10 @@ void (async () => {
     // ignoré au démarrage
   }
 })();
+
+// Ouvrir la page d'accueil / onboarding automatiquement à l'installation
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === "install") {
+    chrome.tabs.create({ url: chrome.runtime.getURL("onboarding/onboarding.html") });
+  }
+});
