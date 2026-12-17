@@ -12,7 +12,7 @@
 
 const BASE_URL = "https://louxos-lab.netlify.app";
 
-class LouxosLabError extends Error {
+export class LouxosLabError extends Error {
   constructor(message, { requestId, code, status, url } = {}) {
     super(message);
     this.name = "LouxosLabError";
